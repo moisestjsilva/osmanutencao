@@ -808,7 +808,13 @@ export function resolveDocWhatsAppTargets(db, cfg) {
   return targets;
 }
 
+let docWaInFlight = false;
+
 export async function checkAndSendDocWhatsAppAlerts(db, { forceTest = false } = {}) {
+  if (docWaInFlight && !forceTest) {
+    return { skipped: true, reason: 'already_running', sent: 0 };
+  }
+  docWaInFlight = true;
   try {
     const cfg = getDocWhatsAppConfig(db);
     if (!cfg.enabled && !forceTest) return { skipped: true, reason: 'disabled', sent: 0 };
@@ -827,7 +833,7 @@ export async function checkAndSendDocWhatsAppAlerts(db, { forceTest = false } = 
     // Considera o documento mais recente de cada tipo por veículo/motorista
     const latest = new Map();
     for (const d of db.prepare('SELECT * FROM fleet_documents WHERE expiry_date IS NOT NULL').all()) {
-      const k = `${d.entity_type}:${d.entity_id}:${d.doc_type}`;
+      const k = `${d.entity_type}:${d.entity_id}:${String(d.doc_type || '').trim().toUpperCase()}`;
       if (!latest.has(k) || latest.get(k).expiry_date < d.expiry_date) latest.set(k, d);
     }
 
@@ -857,20 +863,25 @@ export async function checkAndSendDocWhatsAppAlerts(db, { forceTest = false } = 
       });
     }
 
+    // Reserva atomicamente 1 envio por dia por documento antes de chamar o WhatsApp (evita duplicidade em ticks/reinícios)
+    const reserveStmt = db.prepare('INSERT OR IGNORE INTO fleet_alert_log (alert_key, level, last_sent_at) VALUES (?,?,?)');
     const toNotify = [];
-    for (const item of candidates) {
-      const days = daysBetween(todayStr, item.expiry_date);
-      const isBeforeMatch = days > 0 && cfg.before_days.includes(days);
-      const isDueToday = days === 0;
-      const isOverdueMatch = days < 0 && Math.abs(days) <= cfg.after_days;
-      if (!isBeforeMatch && !isDueToday && !isOverdueMatch) continue;
+    tx(db, () => {
+      for (const item of candidates) {
+        const days = daysBetween(todayStr, item.expiry_date);
+        const isBeforeMatch = days > 0 && cfg.before_days.includes(days);
+        const isDueToday = days === 0;
+        const isOverdueMatch = days < 0 && Math.abs(days) <= cfg.after_days;
+        if (!isBeforeMatch && !isDueToday && !isOverdueMatch) continue;
 
-      const logKey = `docwa:${item.key}:${item.expiry_date}:${todayStr}`;
-      if (!forceTest && db.prepare('SELECT 1 FROM fleet_alert_log WHERE alert_key = ?').get(logKey)) {
-        continue;
+        const logKey = `docwa:${item.key}:${todayStr}`;
+        if (!forceTest) {
+          const info = reserveStmt.run(logKey, days <= 0 ? 'vencido' : 'vencendo', nowIso());
+          if (!info.changes) continue; // já notificado hoje para este documento
+        }
+        toNotify.push({ ...item, days, logKey });
       }
-      toNotify.push({ ...item, days, logKey });
-    }
+    });
 
     if (!toNotify.length) {
       return { ok: true, sent: 0, matched: 0, targets: targets.length };
@@ -914,17 +925,21 @@ export async function checkAndSendDocWhatsAppAlerts(db, { forceTest = false } = 
       }
     }
 
-    if (sentCount > 0) {
+    if (sentCount === 0 && !forceTest) {
+      // Nenhum destinatário recebeu (ex: WhatsApp desconectado): libera a reserva para tentar novamente no próximo ciclo
+      const delStmt = db.prepare('DELETE FROM fleet_alert_log WHERE alert_key = ?');
+      for (const it of toNotify) delStmt.run(it.logKey);
+    } else if (sentCount > 0 && forceTest) {
       const upsert = db.prepare('INSERT INTO fleet_alert_log (alert_key, level, last_sent_at) VALUES (?,?,?) ON CONFLICT(alert_key) DO UPDATE SET level=excluded.level, last_sent_at=excluded.last_sent_at');
-      for (const it of toNotify) {
-        upsert.run(it.logKey, it.days <= 0 ? 'vencido' : 'vencendo', nowIso());
-      }
+      for (const it of toNotify) upsert.run(it.logKey, it.days <= 0 ? 'vencido' : 'vencendo', nowIso());
     }
 
     return { ok: true, sent: sentCount, matched: toNotify.length, targets: targets.length, errors };
   } catch (e) {
     console.warn('[Frota] Falha ao enviar alertas de documentos no WhatsApp:', e.message);
     return { error: e.message, sent: 0 };
+  } finally {
+    docWaInFlight = false;
   }
 }
 
