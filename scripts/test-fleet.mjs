@@ -142,6 +142,15 @@ async function main() {
   r = await call('POST', '/api/fleet/documents/alerts-test', {}, adm);
   assert.equal(r.status, 400);
   assert.match(r.error, /Não foi possível enviar/i);
+  // Garante que dispatchAlerts não apaga chaves docwa:* de controle diário
+  const { openDb } = await import('../server/db.js');
+  const { dispatchAlerts } = await import('../server/fleet-core.js');
+  const testDb = openDb();
+  testDb.prepare("INSERT OR REPLACE INTO fleet_alert_log (alert_key, level, last_sent_at) VALUES ('docwa:doc:test:2099-01-01', 'vencendo', datetime('now'))").run();
+  dispatchAlerts(testDb);
+  const kept = testDb.prepare("SELECT 1 FROM fleet_alert_log WHERE alert_key = 'docwa:doc:test:2099-01-01'").get();
+  assert.equal(Boolean(kept), true);
+  testDb.prepare("DELETE FROM fleet_alert_log WHERE alert_key = 'docwa:doc:test:2099-01-01'").run();
   ok('upload de PDF em documento e configuração de alertas no WhatsApp (60/30/15/7/1 + 10d vencido)');
   r = await call('POST', '/api/fleet/fines', { vehicle_id: V.id, fine_date: trip.start_at, infraction: 'Excesso de velocidade', amount: 293.47, points: 5, due_date: '2030-01-10' }, adm);
   assert.equal(r.status, 201); assert.equal(r.driver_detected, true); assert.equal(r.fine.driver_id, DRV.id); ok('multa identifica o motorista pela viagem');

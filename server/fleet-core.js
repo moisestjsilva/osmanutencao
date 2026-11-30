@@ -716,9 +716,13 @@ export function dispatchAlerts(db) {
       if (ids.size) notify(db, [...ids], { kind: 'frota_alerta', title: `🚚 ${a.title}`, body: a.detail });
       upsert.run(a.key, a.level, nowIso());
     }
-    // Alertas resolvidos saem do log (se voltarem a ocorrer, notificam de novo)
+    // Alertas internos resolvidos saem do log (preserva chaves de envio diário WhatsApp 'docwa:*')
     const keys = new Set(alerts.map((a) => a.key));
-    for (const k of log.keys()) if (!keys.has(k)) db.prepare('DELETE FROM fleet_alert_log WHERE alert_key = ?').run(k);
+    for (const k of log.keys()) {
+      if (!String(k).startsWith('docwa:') && !keys.has(k)) {
+        db.prepare('DELETE FROM fleet_alert_log WHERE alert_key = ?').run(k);
+      }
+    }
     return alerts;
   } catch (e) {
     console.warn('[Frota] Falha ao despachar alertas:', e.message);
