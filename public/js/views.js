@@ -66,23 +66,23 @@ export function listView(root) {
       ['todas', 'Todas Abertas', (w) => !isClosed(w)],
       ['disponiveis', 'Disponíveis na Fábrica', (w) => !isClosed(w) && !w.responsible?.id],
       ['minhas', 'Minhas Atribuídas', (w) => !isClosed(w) && (w.responsible?.id === me()?.id || w.participants?.some((p) => p.userId === me()?.id))],
-      ['paradas', 'Máquinas Paradas', isStoppedNow],
-      ...(hasFleetAccess(me()) ? [['frota', '🚚 Frota', (w) => !isClosed(w) && isFleetWo(w)]] : []),
-      ['concluidas', 'Concluídas por Mim', (w) => isClosed(w) && (w.responsible?.id === me()?.id || w.participants?.some((p) => p.userId === me()?.id))],
+      ['paradas', 'Máquinas paradas', isStoppedNow],
+      ...(hasFleetAccess(me()) ? [['frota', 'Frota', (w) => !isClosed(w) && isFleetWo(w)]] : []),
+      ['concluidas', 'Concluídas por mim', (w) => isClosed(w) && (w.responsible?.id === me()?.id || w.participants?.some((p) => p.userId === me()?.id))],
     ];
   } else if (isSol) {
     FILTERS = [
-      ['abertas', 'Em Andamento', (w) => !isClosed(w)],
-      ...(hasFleetAccess(me()) ? [['frota', '🚚 Frota', (w) => !isClosed(w) && isFleetWo(w)]] : []),
-      ['minhas', 'Meus Chamados', (w) => !isClosed(w) && w.requester?.id === me()?.id],
-      ...(me()?.sector_id ? [['setor', 'Do Meu Setor', (w) => !isClosed(w) && w.machine?.sector_id === me()?.sector_id]] : []),
+      ['abertas', 'Em andamento', (w) => !isClosed(w)],
+      ...(hasFleetAccess(me()) ? [['frota', 'Frota', (w) => !isClosed(w) && isFleetWo(w)]] : []),
+      ['minhas', 'Meus chamados', (w) => !isClosed(w) && w.requester?.id === me()?.id],
+      ...(me()?.sector_id ? [['setor', 'Do meu setor', (w) => !isClosed(w) && w.machine?.sector_id === me()?.sector_id]] : []),
       ['concluidas', 'Encerrados', isClosed],
-      ['todas', 'Todos os Chamados', () => true],
+      ['todas', 'Todos os chamados', () => true],
     ];
   } else {
     FILTERS = [
       ['abertas', 'Abertas', (w) => !isClosed(w)],
-      ...(hasFleetAccess(me()) ? [['frota', '🚚 Frota', (w) => !isClosed(w) && isFleetWo(w)]] : []),
+      ...(hasFleetAccess(me()) ? [['frota', 'Frota', (w) => !isClosed(w) && isFleetWo(w)]] : []),
       ['minhas', 'Minhas', (w) => !isClosed(w) && (w.responsible?.id === me()?.id || w.participants?.some((p) => p.userId === me()?.id) || w.requester?.id === me()?.id)],
       ['paradas', 'Paradas', isStoppedNow],
       ['preventivas', 'Preventivas', (w) => w.type === 'preventiva' && !isClosed(w)],
@@ -90,7 +90,7 @@ export function listView(root) {
     ];
   }
 
-  const pageTitle = onlyTech ? 'Minhas Ordens de Serviço' : (isSol ? 'Meus Chamados de Manutenção' : 'Ordens de Serviço');
+  const pageTitle = onlyTech ? 'Minhas ordens de serviço' : (isSol ? 'Meus chamados' : 'Ordens de serviço');
   let selectedRequester = sessionStorage.getItem('nova-os:requester') || '';
 
   root.innerHTML = `
@@ -104,11 +104,11 @@ export function listView(root) {
     <div id="stopped-wrap"></div>
     <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center; flex-wrap:wrap;">
       <div class="input-group" style="flex:1; min-width:240px; margin-bottom:0;">
-        <input class="input" id="search" type="search" placeholder="Buscar por nº, máquina, solicitante ou descrição" aria-label="Buscar OS" />
+        <input class="input" id="search" type="search" placeholder="Buscar OS, máquina ou TAG" aria-label="Buscar OS" />
       </div>
       <div style="min-width:220px; flex:0 0 auto;">
-        <select class="input select" id="filter-requester" aria-label="Filtrar por Solicitante" style="height:44px; font-size:13px; font-weight:500;">
-          <option value="">👤 Todos os Solicitantes</option>
+        <select class="input select" id="filter-requester" aria-label="Filtrar por solicitante" style="height:44px; font-size:13px; font-weight:500;">
+          <option value="">Todos os solicitantes</option>
         </select>
       </div>
     </div>
@@ -125,9 +125,9 @@ export function listView(root) {
       <div class="section-title"><span>Máquinas paradas</span><span class="badge stopped">${stopped.length}</span></div>
       <div class="stopped-strip">${stopped.map((w) => `
         <article class="stopped-card" data-open="${w.id}" id="stopped-${w.id}">
-          <div class="label-top"><span class="dot"></span>PARADA • OS ${w.number ?? '(pendente)'}</div>
+          <div class="label-top"><span class="dot"></span>Parada • OS ${w.number ?? '(pendente)'}</div>
           <h3>${esc(w.machine?.name)}</h3>
-          <div class="small" style="opacity:.8">${esc(w.machine?.sector || '')} • ${esc(w.status)}</div>
+          <div class="small muted">${esc(w.machine?.sector || '')} • ${esc(w.status)}</div>
           <div class="timer mono" data-stopped-clock="${w.createdAt}" data-op-hours="${w.machine?.operating_hours_per_day || 8}">${stoppedClock(w.createdAt, w.machine?.operating_hours_per_day || 8)}</div>
         </article>`).join('')}</div>` : '';
 
@@ -153,7 +153,7 @@ export function listView(root) {
     const selEl = $('#filter-requester', root);
     if (selEl) {
       const currentVal = selectedRequester;
-      selEl.innerHTML = `<option value="">👤 Todos os Solicitantes (${wos.length})</option>` +
+      selEl.innerHTML = `<option value="">Todos os solicitantes (${wos.length})</option>` +
         requestersList.map((r) => `
           <option value="${esc(r.id)}" ${r.id === currentVal ? 'selected' : ''}>
             ${esc(r.name)} (${r.count} OS${r.count > 1 ? 's' : ''}${r.open > 0 ? ` • ${r.open} aberta${r.open > 1 ? 's' : ''}` : ''})
@@ -169,9 +169,9 @@ export function listView(root) {
         const reqObj = requestersList.find((r) => r.id === selectedRequester);
         const name = reqObj?.name || selectedRequester;
         badgeEl.innerHTML = `
-          <div style="display:inline-flex; align-items:center; gap:8px; padding:4px 12px; margin-bottom:8px; border-radius:20px; background:var(--accent-dim, rgba(239, 68, 68, 0.1)); color:var(--accent, #ef4444); font-size:12px; font-weight:600; border:1px solid var(--border-strong, rgba(239, 68, 68, 0.2));">
-            <span>👤 Solicitante: <strong>${esc(name)}</strong></span>
-            <button type="button" id="btn-clear-requester" title="Remover filtro de solicitante" style="background:none; border:none; cursor:pointer; font-size:13px; line-height:1; color:inherit; padding:0 2px; font-weight:700;">✕</button>
+          <div class="req-filter-pill">
+            <span>${icon('user', 14)} Solicitante: <strong>${esc(name)}</strong></span>
+            <button type="button" id="btn-clear-requester" title="Remover filtro de solicitante" aria-label="Remover filtro de solicitante">${icon('x', 14)}</button>
           </div>
         `;
       } else {
@@ -256,7 +256,7 @@ function woCard(w, i = 0) {
       <div class="top">
         <span class="num">${w.number ? `OS ${w.number}` : 'OS nova'}</span>
         ${statusBadge(w.status)}
-        ${stopped ? '<span class="badge stopped">PARADA</span>' : ''}
+        ${stopped ? '<span class="badge stopped"><span class="live-dot"></span>Parada</span>' : ''}
         ${costBadge}
         ${w.type === 'preventiva' ? '<span class="badge prev">Preventiva</span>' : ''}
         ${w.overdue ? '<span class="badge late">Atrasada</span>' : ''}
@@ -268,17 +268,17 @@ function woCard(w, i = 0) {
         <div class="card-content">
           <h3 class="card-machine-title">${esc(m?.name || 'Equipamento')}</h3>
           <div class="card-tags-row">
-            ${m?.code ? `<span class="tag-pill">TAG: ${esc(m.code)}</span>` : ''}
-            ${m?.sector ? `<span class="sector-text">Setor: ${esc(m.sector)}</span>` : ''}
-            ${w.requester?.name ? `<span class="requester-pill" title="Solicitante: ${esc(w.requester.name)}">${icon('user', 11)} ${esc(w.requester.name)}</span>` : ''}
+            ${m?.code ? `<span class="tag-pill">${esc(m.code)}</span>` : ''}
+            ${m?.sector ? `<span class="sector-text">${esc(m.sector)}</span>` : ''}
+            ${w.requester?.name ? `<span class="requester-pill" title="Solicitante: ${esc(w.requester.name)}">${icon('user', 12)} ${esc(w.requester.name)}</span>` : ''}
           </div>
           <div class="desc">${esc(w.description)}</div>
         </div>
       </div>
     </div>
     <div class="meta">
-      ${parts.length ? `<span class="avatar-stack">${parts.slice(0, 4).map((p) => avatar(p.name, 'sm', userAvatarUrl(p, p.avatar_url || p.avatarUrl))).join('')}</span>` : (w.responsible ? `<span class="avatar-stack">${avatar(w.responsible.name, 'sm', userAvatarUrl(w.responsible, w.responsible.avatar_url))}</span>` : `<span>${icon('user', 14)} sem responsável</span>`)}
-      ${working.length ? `<span style="color:var(--accent)">● ${working.length} em atendimento</span>` : ''}
+      ${parts.length ? `<span class="avatar-stack">${parts.slice(0, 4).map((p) => avatar(p.name, 'sm', userAvatarUrl(p, p.avatar_url || p.avatarUrl))).join('')}</span>` : (w.responsible ? `<span class="avatar-stack">${avatar(w.responsible.name, 'sm', userAvatarUrl(w.responsible, w.responsible.avatar_url))}</span>` : `<span>${icon('user', 14)} Sem responsável</span>`)}
+      ${working.length ? `<span style="color:var(--accent-text);display:inline-flex;align-items:center;gap:4px"><span class="live-dot"></span>${working.length} em atendimento</span>` : ''}
       <span style="margin-left:auto">${w.dueDate && !isClosed(w) ? `vence ${fmtDate(w.dueDate)}` : timeAgo(w.createdAt)}</span>
     </div>
   </article>`;
@@ -333,14 +333,14 @@ export function detailView(root, { id }) {
 
       <section class="card detail-hero ${wo.machineStopped ? 'is-stopped' : ''}">
         ${wo.machineStopped ? (stoppedNow
-          ? `<div class="stop-banner">${icon('alert', 20)} ${isFleet ? 'VEÍCULO PARADO / EM MANUTENÇÃO' : 'MÁQUINA PARADA'} <span class="timer mono" data-stopped-clock="${wo.createdAt}" data-op-hours="${wo.machine?.operating_hours_per_day || 8}">${stoppedClock(wo.createdAt, wo.machine?.operating_hours_per_day || 8)}</span></div>`
-          : `<div class="stop-banner recovered">${icon('check', 20)} ${isFleet ? 'Veículo liberado para operação' : 'Máquina retornou à operação'} ${wo.returnedAt ? `• ${fmtDateTime(wo.returnedAt)} (parada: ${stoppedClock(wo.createdAt, wo.machine?.operating_hours_per_day || 8, wo.returnedAt)})` : ''}</div>`) : ''}
+          ? `<div class="stop-banner">${icon('alert', 18)} ${isFleet ? 'Veículo parado em manutenção' : 'Máquina parada'} <span class="timer mono" data-stopped-clock="${wo.createdAt}" data-op-hours="${wo.machine?.operating_hours_per_day || 8}">${stoppedClock(wo.createdAt, wo.machine?.operating_hours_per_day || 8)}</span></div>`
+          : `<div class="stop-banner recovered">${icon('check', 18)} ${isFleet ? 'Veículo liberado para operação' : 'Máquina retornou à operação'} ${wo.returnedAt ? `• ${fmtDateTime(wo.returnedAt)} (parada: ${stoppedClock(wo.createdAt, wo.machine?.operating_hours_per_day || 8, wo.returnedAt)})` : ''}</div>`) : ''}
         <div class="row wrap">
-          <h1 style="font-size:24px">${cleanNum ? `OS ${cleanNum}` : 'OS (aguardando nº)'}</h1>
-          ${isFleet ? '<span class="badge info">🚚 Frota</span>' : ''}
+          <h1 class="mono" style="font-size:24px">${cleanNum ? `OS ${cleanNum}` : 'OS (aguardando nº)'}</h1>
+          ${isFleet ? `<span class="badge info">${icon('truck', 12)} Frota</span>` : ''}
           ${statusBadge(wo.status)} ${prioBadge(wo.priority)}
           ${wo.type === 'preventiva' ? '<span class="badge prev">Preventiva</span>' : '<span class="badge">Corretiva</span>'}
-          ${wo.specialty ? `<span class="badge" style="background:var(--accent-glow);color:var(--accent);font-weight:600">${esc(wo.specialty)}</span>` : ''}
+          ${wo.specialty ? `<span class="badge" style="background:var(--accent-soft);color:var(--accent-text)">${esc(wo.specialty)}</span>` : ''}
           ${wo.overdue ? '<span class="badge late">Atrasada</span>' : ''}
         </div>
 
@@ -348,18 +348,18 @@ export function detailView(root, { id }) {
           ${(fv?.photoUrl || wo.machine?.image_url) ? `
             <div class="detail-machine-photo" id="btn-zoom-machine" title="Toque para ampliar a foto">
               <img src="${esc(fv?.photoUrl || wo.machine.image_url)}" alt="${esc(wo.machine?.name || fv?.plate || '')}" />
-              <span class="zoom-hint">${icon('search', 11)}</span>
+              <span class="zoom-hint">${icon('search', 12)}</span>
             </div>
           ` : `
             <div class="detail-machine-photo no-img">
-              ${icon(isFleet ? 'truck' : 'factory', 26)}
+              ${icon(isFleet ? 'truck' : 'factory', 20)}
             </div>
           `}
           <div class="detail-machine-info">
             <h2>${esc(fv ? `${[fv.brand, fv.model].filter(Boolean).join(' ') || wo.machine?.name || fv.plate}${fv.nickname ? ` (${fv.nickname})` : ''}` : (wo.machine?.name || 'Equipamento'))}</h2>
             <div class="card-tags-row">
-              ${fv?.plate ? `<span class="tag-pill">PLACA: ${esc(fv.plate)}</span>` : (wo.machine?.code ? `<span class="tag-pill">TAG: ${esc(wo.machine.code)}</span>` : '')}
-              ${wo.machine?.sector ? `<span class="sector-text">Setor: ${esc(wo.machine.sector)}</span>` : ''}
+              ${fv?.plate ? `<span class="tag-pill">${esc(fv.plate)}</span>` : (wo.machine?.code ? `<span class="tag-pill">${esc(wo.machine.code)}</span>` : '')}
+              ${wo.machine?.sector ? `<span class="sector-text">${esc(wo.machine.sector)}</span>` : ''}
               ${fv?.status ? `<span class="badge ${fv.status === 'manutencao' ? 'danger' : 'ok'} xs">${fv.status === 'manutencao' ? 'Em manutenção' : 'Ativo'}</span>` : ''}
             </div>
           </div>
@@ -401,13 +401,13 @@ export function detailView(root, { id }) {
       </section>
 
       ${wo.fleetChecklist ? `
-        <section class="card" style="margin-top:12px;border-left:4px solid var(--info);padding:12px 14px">
+        <section class="card" style="margin-top:12px;border-left:2px solid var(--info);padding:12px 16px">
           <div class="row between wrap" style="gap:8px">
             <div>
-              <strong class="small">📋 Originada do Checklist de Viagem (${wo.fleetChecklist.type === 'retorno' ? 'Chegada' : 'Saída'})</strong>
+              <strong class="small" style="display:inline-flex;align-items:center;gap:6px">${icon('clipboard', 16)} Originada do checklist de viagem (${wo.fleetChecklist.type === 'retorno' ? 'Chegada' : 'Saída'})</strong>
               <div class="muted xs">${fmtDateTime(wo.fleetChecklist.created_at)}${wo.fleetChecklist.driver_name ? ` • Motorista: ${esc(wo.fleetChecklist.driver_name)}` : ''}${wo.fleetChecklist.km != null ? ` • ${Number(wo.fleetChecklist.km).toLocaleString('pt-BR')} km` : ''}</div>
             </div>
-            <a class="btn sm" href="#/frota?tab=checklists">Ver Checklists</a>
+            <a class="btn sm" href="#/frota?tab=checklists">Ver checklists</a>
           </div>
         </section>
       ` : ''}
@@ -870,20 +870,20 @@ export function newView(root, params) {
         <div class="page-head"><div><h1>Abrir OS</h1><p>${sectorMachines ? `Setor: ${esc(sectorMachines.sector.name)}` : 'Identifique a máquina pelo QR ou código'}</p></div></div>
 
         ${sectorMachines ? `
-          <div class="sector-banner" style="background:var(--surface-2);border:1.5px solid var(--accent);border-radius:var(--rad);padding:14px 16px;margin-bottom:16px">
+          <div class="sector-banner" style="background:var(--surface-2);border:1px solid var(--accent);border-radius:var(--radius);padding:16px;margin-bottom:16px">
             <div class="row" style="justify-content:space-between;align-items:flex-start">
               <div>
-                <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:11px;text-transform:uppercase">📍 QR do Setor Lido</span>
-                <h2 style="margin:4px 0 2px;font-size:18px;font-weight:700;color:var(--text)">Setor: ${esc(sectorMachines.sector.name)}</h2>
-                <p class="muted small" style="margin:0">Selecione abaixo a máquina deste setor que necessita de manutenção:</p>
+                <span class="badge" style="background:var(--accent-soft);color:var(--accent-text);font-size:12px">${icon('mapPin', 12)} QR do setor</span>
+                <h2 style="margin:4px 0;font-size:18px;font-weight:500;color:var(--text)">Setor: ${esc(sectorMachines.sector.name)}</h2>
+                <p class="muted small" style="margin:0">Selecione a máquina deste setor que necessita de manutenção</p>
               </div>
               <button class="btn ghost sm" id="btn-all" style="white-space:nowrap">${icon('x', 14)} Ver todos os setores</button>
             </div>
           </div>
         ` : `
           <div class="big-actions">
-            <button class="big-action" id="btn-scan"><div class="ico">${icon('qr', 24)}</div><strong>Escanear QR</strong><span>${cameraSupported() ? 'Usar a câmera' : 'Requer HTTPS'}</span></button>
-            <button class="big-action" id="btn-type"><div class="ico">${icon('keyboard', 24)}</div><strong>Digitar código</strong><span>Ex.: M-PRS01 ou setor</span></button>
+            <button class="big-action" id="btn-scan"><div class="ico">${icon('qr', 18)}</div><strong>Escanear QR</strong><span>${cameraSupported() ? 'Usar a câmera' : 'Requer HTTPS'}</span></button>
+            <button class="big-action" id="btn-type"><div class="ico">${icon('keyboard', 18)}</div><strong>Digitar código</strong><span>Ex.: M-PRS01 ou setor</span></button>
           </div>
           <form id="code-form" class="input-group" style="margin-top:12px">
             <input class="input" id="code-input" placeholder="Código da máquina ou setor" value="${esc(codeTyped)}" autocapitalize="characters" autocomplete="off" />
@@ -893,10 +893,10 @@ export function newView(root, params) {
 
         ${error ? `<div class="error-box" style="margin-top:12px">${error}</div>` : ''}
 
-        <div class="section-title" style="margin-top:14px">
+        <div class="section-title" style="margin-top:16px">
           <span>${sectorMachines ? `Máquinas vinculadas ao setor (${filtered.length})` : 'Ou escolha na lista'}</span>
         </div>
-        <input class="input" id="m-search" placeholder="${sectorMachines ? 'Filtrar máquina neste setor...' : 'Filtrar por nome ou setor...'}" value="${esc(search)}" style="margin-bottom:10px" />
+        <input class="input" id="m-search" placeholder="${sectorMachines ? 'Filtrar máquina neste setor' : 'Filtrar por nome ou setor'}" value="${esc(search)}" style="margin-bottom:12px" />
         <div id="m-list">${filtered.map((m) => {
           const openCount = getOpenCount(m.id);
           return `
@@ -962,16 +962,16 @@ export function newView(root, params) {
           <div class="segmented" id="seg-type"><button type="button" data-value="corretiva" class="${type === 'corretiva' ? 'active' : ''}">Corretiva</button><button type="button" data-value="preventiva" class="${type === 'preventiva' ? 'active' : ''}">Preventiva/Inspeção</button></div></div>
 
         ${type === 'preventiva' ? `
-          <div class="field" style="margin-top:12px;background:var(--surface-2);padding:12px;border-radius:var(--rad);border:1px solid var(--border)">
-            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
-              <span style="font-weight:700;color:var(--text);font-size:13.5px">📋 Checklist da Preventiva (Editável)</span>
-              <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:11px">
-                ${defaultItemCount > 0 ? `✓ ${defaultItemCount} itens da ficha padrão` : 'Personalizado'}
+          <div class="field" style="margin-top:12px;background:var(--surface-2);padding:12px;border-radius:var(--radius);border:1px solid var(--border)">
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span style="font-weight:500;color:var(--text);font-size:13px;display:inline-flex;align-items:center;gap:6px">${icon('clipboard', 16)} Checklist da preventiva</span>
+              <span class="badge" style="background:var(--accent-soft);color:var(--accent-text);font-size:12px">
+                ${defaultItemCount > 0 ? `${defaultItemCount} itens padrão` : 'Personalizado'}
               </span>
             </div>
             <textarea class="input" id="prev-checklist" rows="4" placeholder="Verificar nível de óleo&#10;Inspecionar correias e polias&#10;Limpeza geral">${esc(activeChecklistValue)}</textarea>
             <span class="muted xs" style="display:block;margin-top:4px">
-              Itens que o técnico deverá inspecionar e marcar no fechamento desta OS. Você pode editar, adicionar ou remover itens livremente para esta preventiva.
+              Itens que o técnico deverá inspecionar no fechamento desta OS. Você pode editar ou adicionar itens para esta preventiva.
             </span>
           </div>
         ` : ''}
@@ -1189,7 +1189,7 @@ export function newPlanSheet(onSuccess) {
           chkArea.value = text;
         }
         if (chkHint) {
-          chkHint.textContent = items.length ? `✓ ${items.length} itens da ficha padrão` : 'Sem checklist padrão na máquina';
+          chkHint.textContent = items.length ? `${items.length} itens da ficha padrão` : 'Sem checklist padrão na máquina';
         }
       }
 
@@ -1290,8 +1290,8 @@ export function kpiView(root, routeParams = {}) {
         </div>
         ${canSeeFleet && canSeeFactory ? `
           <div class="kpi-scope-tabs" role="tablist">
-            <button class="kpi-scope-tab ${!isFleet ? 'active' : ''}" data-scope="fabrica">🏭 Maquinário (Fábrica)</button>
-            <button class="kpi-scope-tab fleet-tab ${isFleet ? 'active' : ''}" data-scope="frota">🚚 Frota (Caminhões)</button>
+            <button class="kpi-scope-tab ${!isFleet ? 'active' : ''}" data-scope="fabrica">${icon('factory', 16)} Maquinário</button>
+            <button class="kpi-scope-tab fleet-tab ${isFleet ? 'active' : ''}" data-scope="frota">${icon('truck', 16)} Frota</button>
           </div>
         ` : ''}
       </div>
@@ -1320,7 +1320,7 @@ export function kpiView(root, routeParams = {}) {
                 ${fleetVehicles.map((v) => `<option value="${esc(v.id)}" ${f.vehicleId === v.id ? 'selected' : ''}>${esc(v.plate)}${v.nickname ? ` (${esc(v.nickname)})` : ''}</option>`).join('')}
               </select>
             ` : ''}
-            ${hasActiveFilter ? `<button type="button" class="btn sm ghost" id="btn-clear-kpi-filters">✕ Limpar filtros</button>` : ''}
+            ${hasActiveFilter ? `<button type="button" class="btn sm ghost" id="btn-clear-kpi-filters">${icon('x', 14)} Limpar filtros</button>` : ''}
           </div>
         </div>
 
@@ -1500,20 +1500,20 @@ export function kpiView(root, routeParams = {}) {
       return `
         <div class="kpi-insights-grid">
           <div class="kpi-insight ok">
-            <div class="kpi-insight-title"><span>✅ Operação estável no período</span></div>
+            <div class="kpi-insight-title"><span><span class="status-dot ok"></span> Operação estável no período</span></div>
             <div class="kpi-insight-detail">Nenhum ponto crítico ou gargalo grave detectado no período selecionado.</div>
           </div>
         </div>
       `;
     }
-    const iconMap = { danger: '🔴', warn: '🟡', ok: '🟢', info: '💡' };
+    const dotClass = { danger: 'danger', warn: 'warn', ok: 'ok', info: 'info' };
     return `
       <div class="kpi-insights-grid">
         ${insights.map((ins) => `
           <div class="kpi-insight ${ins.level || 'info'}" ${ins.machineId ? `data-insight-machine="${esc(ins.machineId)}" style="cursor:pointer"` : ''}>
             <div class="kpi-insight-title">
-              <span>${iconMap[ins.level] || '💡'} ${esc(ins.title)}</span>
-              ${ins.machineId ? '<span class="badge xs">Ver máquina →</span>' : ''}
+              <span><span class="status-dot ${dotClass[ins.level] || 'info'}"></span> ${esc(ins.title)}</span>
+              ${ins.machineId ? `<span class="badge xs">Ver máquina ${icon('chev', 12)}</span>` : ''}
             </div>
             <div class="kpi-insight-detail">${esc(ins.detail)}</div>
           </div>
@@ -1524,7 +1524,7 @@ export function kpiView(root, routeParams = {}) {
 
   function renderMachineRankList(list, showAll = false) {
     if (!list || !list.length) {
-      return '<p class="muted small" style="padding:14px;margin:0;text-align:center">Nenhuma ocorrência no período selecionado.</p>';
+      return '<p class="muted small" style="padding:16px;margin:0;text-align:center">Nenhuma ocorrência no período selecionado</p>';
     }
     const maxScore = Math.max(1, ...list.map((m) => m.stoppedMin || m.corrective || 1));
     const displayList = showAll ? list : list.slice(0, 8);
@@ -1534,31 +1534,31 @@ export function kpiView(root, routeParams = {}) {
           const rank = idx + 1;
           const pct = Math.max(6, Math.round(((m.stoppedMin || m.corrective) / maxScore) * 100));
           return `
-            <div class="rank-item" data-machine-id="${m.machineId}" style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:var(--surface-2);border-radius:10px;border:1px solid var(--border);cursor:pointer">
+            <div class="rank-item" data-machine-id="${m.machineId}" style="display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--surface-2);border-radius:var(--radius-sm);border:1px solid var(--border);cursor:pointer">
               <div class="row wrap" style="align-items:center;justify-content:space-between;gap:8px">
-                <div class="row" style="align-items:center;gap:10px;min-width:0;flex:1">
-                  <span style="min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;font-weight:800;font-size:12px;background:${rank <= 3 ? 'var(--accent-soft)' : 'var(--surface-3)'};color:${rank <= 3 ? 'var(--accent)' : 'var(--text-2)'}">#${rank}</span>
-                  <span class="mono" style="font-weight:700;font-size:12.5px;padding:2px 7px;background:var(--surface-3);border-radius:6px;color:var(--accent)">${esc(m.code)}</span>
+                <div class="row" style="align-items:center;gap:12px;min-width:0;flex:1">
+                  <span class="mono" style="min-width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-xs);font-weight:500;font-size:12px;background:${rank <= 3 ? 'var(--accent-soft)' : 'var(--surface-3)'};color:${rank <= 3 ? 'var(--accent-text)' : 'var(--text-2)'}">#${rank}</span>
+                  <span class="tag-pill">${esc(m.code)}</span>
                   <div class="ellipsis" style="min-width:0">
-                    <strong style="font-size:13.5px;display:block">${esc(m.name)}</strong>
+                    <strong style="font-size:14px;font-weight:500;display:block">${esc(m.name)}</strong>
                     <span class="muted xs">${esc(m.sector || '')}</span>
                   </div>
                 </div>
-                <div class="row wrap" style="gap:6px;align-items:center">
-                  <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-weight:700">${m.corrective} corr.${m.preventive ? ` • ${m.preventive} prev.` : ''}</span>
-                  ${m.stoppedMin > 0 ? `<span class="badge stopped">⏱️ ${fmtMin(m.stoppedMin)} parada</span>` : ''}
-                  ${m.stopCost > 0 ? `<span class="badge warn">${brl(m.stopCost)}</span>` : ''}
+                <div class="row wrap" style="gap:8px;align-items:center">
+                  <span class="badge mono">${m.corrective} corr.${m.preventive ? ` • ${m.preventive} prev.` : ''}</span>
+                  ${m.stoppedMin > 0 ? `<span class="badge stopped mono">${icon('clock', 12)} ${fmtMin(m.stoppedMin)}</span>` : ''}
+                  ${m.stopCost > 0 ? `<span class="badge warn mono">${brl(m.stopCost)}</span>` : ''}
                 </div>
               </div>
-              <div style="height:5px;background:var(--surface-3);border-radius:3px;overflow:hidden">
-                <div style="width:${pct}%;height:100%;background:${m.stoppedMin > 0 ? 'var(--danger)' : 'var(--accent)'};border-radius:3px"></div>
+              <div class="hbar-track">
+                <div class="hbar-fill" style="width:${pct}%;background:${m.stoppedMin > 0 ? 'var(--danger)' : 'var(--accent)'}"></div>
               </div>
             </div>
           `;
         }).join('')}
       </div>
       ${list.length > 8 ? `
-        <div style="margin-top:10px;text-align:center">
+        <div style="margin-top:12px;text-align:center">
           <button class="btn ghost sm" id="btn-toggle-machines-rank">${showAll ? 'Mostrar top 8' : `Ver todas as ${list.length} máquinas`}</button>
         </div>
       ` : ''}
@@ -1574,44 +1574,44 @@ export function kpiView(root, routeParams = {}) {
     let histFilter = 'todos';
     let histSearch = '';
     $('#kpi-body', root).innerHTML = `
-      <section class="card" style="padding:16px;margin-bottom:14px;border:1.5px solid var(--accent)">
+      <section class="card" style="padding:16px;margin-bottom:16px;border-color:var(--accent)">
         <div class="row wrap" style="justify-content:space-between;align-items:center;gap:12px">
           <div class="row" style="align-items:center;gap:12px;min-width:0">
-            <div style="width:52px;height:52px;border-radius:12px;background:var(--accent-soft);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);flex-shrink:0">
-              ${md.machine.imageUrl ? `<img src="${esc(md.machine.imageUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:10px" />` : esc(md.machine.code)}
+            <div class="mono" style="width:48px;height:48px;border-radius:var(--radius-sm);background:var(--accent-soft);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:500;color:var(--accent-text);flex-shrink:0">
+              ${md.machine.imageUrl ? `<img src="${esc(md.machine.imageUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius-sm)" />` : esc(md.machine.code)}
             </div>
             <div>
-              <div class="row wrap" style="gap:6px">
-                <span class="mono badge">TAG ${esc(md.machine.code)}</span>
+              <div class="row wrap" style="gap:8px">
+                <span class="tag-pill">${esc(md.machine.code)}</span>
                 <span class="badge">${esc(md.machine.sectorName || 'Geral')}</span>
                 <span class="badge ${md.machine.criticality === 'alta' ? 'danger' : ''}">Criticidade ${esc(md.machine.criticality)}</span>
               </div>
               <h2 style="margin:4px 0 0;font-size:18px">${esc(md.machine.name)}</h2>
-              <div class="muted xs">${md.machine.hourlyCost > 0 ? `Custo parada: <strong>${brl(md.machine.hourlyCost)}/h</strong> • ` : ''}Turno: <strong>${md.machine.operatingHoursPerDay}h/dia</strong></div>
+              <div class="muted xs">${md.machine.hourlyCost > 0 ? `Custo parada: <strong class="mono">${brl(md.machine.hourlyCost)}/h</strong> • ` : ''}Turno: <strong class="mono">${md.machine.operatingHoursPerDay}h/dia</strong></div>
             </div>
           </div>
-          <button class="btn sm" id="btn-clear-machine-filter">${icon('x', 14)} Voltar à Visão da Fábrica</button>
+          <button class="btn sm" id="btn-clear-machine-filter">${icon('x', 14)} Voltar à fábrica</button>
         </div>
       </section>
 
       <div class="kpi-exec-grid">
-        ${execCard('OS no Período', md.stats.totalWos, '', `${md.stats.corrective} corr. • ${md.stats.preventive} prev. (${md.stats.lifetimeWos} total)`, 'var(--accent)')}
-        ${execCard('Tempo Parada', sv, su, md.stats.stoppedCost > 0 ? `Custo est.: ${brl(md.stats.stoppedCost)}` : `${md.stats.withStop} parada(s)`, md.stats.stoppedMin > 0 ? 'var(--danger)' : 'var(--ok)')}
+        ${execCard('OS no período', md.stats.totalWos, '', `${md.stats.corrective} corr. • ${md.stats.preventive} prev. (${md.stats.lifetimeWos} total)`, 'var(--accent)')}
+        ${execCard('Tempo parada', sv, su, md.stats.stoppedCost > 0 ? `Custo est.: ${brl(md.stats.stoppedCost)}` : `${md.stats.withStop} parada(s)`, md.stats.stoppedMin > 0 ? 'var(--danger)' : 'var(--ok)')}
         ${execCard('MTTR (Reparo)', mv, mu, `${d.mttr?.n || 0} reparo(s) medido(s)`, 'var(--violet)')}
-        ${execCard('1º Início Médio', rv, ru, `${d.responseTime?.n || 0} OS iniciada(s)`, 'var(--info)')}
+        ${execCard('1º início médio', rv, ru, `${d.responseTime?.n || 0} OS iniciada(s)`, 'var(--info)')}
       </div>
 
       <div class="kpi-charts-2col">
         <section class="card" style="padding:16px">
-          <div class="section-title" style="margin-top:0"><span>⚠️ Queixas Mais Recorrentes</span></div>
+          <div class="section-title" style="margin-top:0"><span>${icon('alert', 16)} Queixas mais recorrentes</span></div>
           ${md.topProblems.length ? `<div class="hbar-list">${md.topProblems.slice(0, 8).map((p, i) => `
             <div class="hbar-row">
-              <div class="hbar-head"><span class="ellipsis">${i + 1}. ${esc(p.problem)}</span><strong>${p.count}x (${p.pct}%)</strong></div>
+              <div class="hbar-head"><span class="ellipsis">${i + 1}. ${esc(p.problem)}</span><strong class="mono">${p.count}x (${p.pct}%)</strong></div>
               <div class="hbar-track"><div class="hbar-fill" style="width:${p.pct}%"></div></div>
-            </div>`).join('')}</div>` : '<p class="muted small">Sem ocorrências no período.</p>'}
+            </div>`).join('')}</div>` : '<p class="muted small">Sem ocorrências no período</p>'}
         </section>
         <section class="card" style="padding:16px">
-          <div class="section-title" style="margin-top:0"><span>🔧 Causas Raiz Identificadas</span></div>
+          <div class="section-title" style="margin-top:0"><span>${icon('wrench', 16)} Causas raiz identificadas</span></div>
           ${md.topCauses.length ? `<div class="hbar-list">${md.topCauses.map((c) => `
             <div class="hbar-row">
               <div class="hbar-head"><span class="ellipsis">${esc(c.cause)}</span><strong>${c.count}x (${c.pct}%)</strong></div>
@@ -1693,30 +1693,30 @@ export function kpiView(root, routeParams = {}) {
 
     $('#kpi-body', root).innerHTML = `
       <div class="section-title" style="margin-top:4px">
-        <span>🎯 Insights para Tomada de Decisão</span>
+        <span>${icon('target', 16)} Insights para decisão</span>
         <span class="muted xs">${d.period.label || 'Período selecionado'}</span>
       </div>
       ${renderInsightsBlock(d.insights)}
 
-      <div class="section-title"><span>📊 Números do Período (vs período anterior)</span></div>
+      <div class="section-title"><span>${icon('barChart', 16)} Números do período</span><span class="muted xs">vs período anterior</span></div>
       <div class="kpi-exec-grid">
-        ${execCard('OS Abertas', s.opened ?? 0, '', `${s.correctiveCount || 0} corretivas • ${s.preventiveCount || 0} preventivas`, 'var(--accent)', deltaBadge(s.openedDeltaPct, true))}
-        ${execCard('OS Concluídas', s.completed ?? 0, '', s.completionRatePct != null ? `Vazão de ${s.completionRatePct}% • saldo ${s.backlogDelta > 0 ? `+${s.backlogDelta}` : s.backlogDelta}` : 'no período', 'var(--ok)', deltaBadge(s.completedDeltaPct, false))}
-        ${execCard('Tempo Parado', sv, su, s.estimatedStopCost > 0 ? `Custo est.: ${brl(s.estimatedStopCost)}` : `${d.stoppedTime?.intervals || 0} parada(s) de máquina`, 'var(--danger)', deltaBadge(s.stoppedDeltaPct, true))}
+        ${execCard('OS abertas', s.opened ?? 0, '', `${s.correctiveCount || 0} corretivas • ${s.preventiveCount || 0} preventivas`, 'var(--accent)', deltaBadge(s.openedDeltaPct, true))}
+        ${execCard('OS concluídas', s.completed ?? 0, '', s.completionRatePct != null ? `Vazão de ${s.completionRatePct}% • saldo ${s.backlogDelta > 0 ? `+${s.backlogDelta}` : s.backlogDelta}` : 'no período', 'var(--ok)', deltaBadge(s.completedDeltaPct, false))}
+        ${execCard('Tempo parado', sv, su, s.estimatedStopCost > 0 ? `Custo est.: ${brl(s.estimatedStopCost)}` : `${d.stoppedTime?.intervals || 0} parada(s) de máquina`, 'var(--danger)', deltaBadge(s.stoppedDeltaPct, true))}
         ${execCard('MTTR (Reparo)', mv, mu, `média até liberar máquina (${d.mttr?.n || 0})`, 'var(--violet)')}
-        ${execCard('1º Início Médio', rv, ru, `abertura → início efetivo (${d.responseTime?.n || 0})`, 'var(--info)')}
-        ${execCard('Preventivas no Prazo', d.preventiveOnTime?.pct != null ? d.preventiveOnTime.pct : '—', d.preventiveOnTime?.pct != null ? '%' : '', `${d.preventiveOnTime?.onTime || 0}/${d.preventiveOnTime?.eligible || 0} • ${d.current?.overduePreventive || 0} atrasada(s)`, 'hsl(180 65% 42%)')}
-        ${execCard('Fila Atual Agora', d.current?.open ?? 0, '', `${d.current?.stoppedMachines?.length || 0} máquina(s) parada(s) agora`, d.current?.stoppedMachines?.length ? 'var(--danger)' : 'var(--info)')}
+        ${execCard('1º início médio', rv, ru, `abertura → início (${d.responseTime?.n || 0})`, 'var(--info)')}
+        ${execCard('Preventivas no prazo', d.preventiveOnTime?.pct != null ? d.preventiveOnTime.pct : '—', d.preventiveOnTime?.pct != null ? '%' : '', `${d.preventiveOnTime?.onTime || 0}/${d.preventiveOnTime?.eligible || 0} • ${d.current?.overduePreventive || 0} atrasada(s)`, 'var(--ok)')}
+        ${execCard('Fila atual', d.current?.open ?? 0, '', `${d.current?.stoppedMachines?.length || 0} máquina(s) parada(s) agora`, d.current?.stoppedMachines?.length ? 'var(--danger)' : 'var(--info)')}
         ${execCard('Retrabalho', d.rework?.pct != null ? d.rework.pct : 0, '%', `${(d.rework?.reopened || 0) + (d.rework?.linked || 0)} de ${d.rework?.completed || 0} concluídas`, (d.rework?.pct || 0) > 10 ? 'var(--danger)' : 'var(--ok)')}
       </div>
 
       <div class="kpi-charts-2col">
         <section class="card" style="padding:16px">
           <div class="row between" style="margin-bottom:8px">
-            <strong style="font-size:14.5px">📈 Evolução Mensal (Últimos 6 Meses)</strong>
-            <div class="row xs" style="gap:10px">
-              <span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--accent);margin-right:4px"></i>Abertas</span>
-              <span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--ok);margin-right:4px"></i>Concluídas</span>
+            <strong style="font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px">${icon('trendingUp', 16)} Evolução mensal (6 meses)</strong>
+            <div class="chart-legend">
+              <span><i class="legend-swatch" style="background:var(--accent)"></i>Abertas</span>
+              <span><i class="legend-swatch" style="background:var(--ok)"></i>Concluídas</span>
             </div>
           </div>
           <div class="bar-chart-6m">
@@ -1735,44 +1735,44 @@ export function kpiView(root, routeParams = {}) {
               `;
             }).join('')}
           </div>
-          <div class="muted xs" style="margin-top:8px">Clique em qualquer mês no gráfico para abrir o detalhamento daquele mês.</div>
+          <div class="muted xs" style="margin-top:8px">Clique em qualquer mês para filtrar o período</div>
         </section>
 
-        <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:14px">
+        <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:16px">
           <div>
-            <strong style="font-size:14.5px;display:block;margin-bottom:4px">⚖️ Corretiva vs Preventiva</strong>
+            <strong style="font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;margin-bottom:4px">${icon('scale', 16)} Corretiva vs preventiva</strong>
             <div class="ratio-bar">
               <div class="ratio-seg" style="width:${corrPct}%;background:var(--accent)"></div>
               <div class="ratio-seg" style="width:${prevPct}%;background:var(--ok)"></div>
             </div>
-            <div class="row between xs">
-              <span><strong>${corrPct}% Corretivas</strong> (${s.correctiveCount || 0})</span>
-              <span><strong>${prevPct}% Preventivas</strong> (${s.preventiveCount || 0})</span>
+            <div class="row between xs mono">
+              <span><strong>${corrPct}% corretivas</strong> (${s.correctiveCount || 0})</span>
+              <span><strong>${prevPct}% preventivas</strong> (${s.preventiveCount || 0})</span>
             </div>
           </div>
 
           <div>
-            <strong style="font-size:14.5px;display:block;margin-bottom:8px">🏭 Demandas por Setor</strong>
+            <strong style="font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;margin-bottom:8px">${icon('factory', 16)} Demandas por setor</strong>
             ${sectors.length ? `
               <div class="hbar-list">
                 ${sectors.slice(0, 6).map((sec) => `
                   <div class="hbar-row">
                     <div class="hbar-head">
                       <span class="ellipsis"><strong>${esc(sec.sector)}</strong></span>
-                      <span class="xs muted">${sec.total} OS${sec.stoppedMin > 0 ? ` • ⏱️ ${fmtMin(sec.stoppedMin)}` : ''}</span>
+                      <span class="xs muted mono">${sec.total} OS${sec.stoppedMin > 0 ? ` • ${fmtMin(sec.stoppedMin)}` : ''}</span>
                     </div>
                     <div class="hbar-track"><div class="hbar-fill" style="width:${Math.max(6, Math.round((sec.total / maxSectorTotal) * 100))}%"></div></div>
                   </div>
                 `).join('')}
               </div>
-            ` : '<p class="muted xs" style="margin:0">Sem OS por setor no período.</p>'}
+            ` : '<p class="muted xs" style="margin:0">Sem OS por setor no período</p>'}
           </div>
         </section>
       </div>
 
       <div class="section-title">
-        <span>🏆 Máquinas Mais Críticas (Parada e Corretivas)</span>
-        <span class="muted xs">Clique em uma máquina para abrir o dossiê completo</span>
+        <span>${icon('award', 16)} Máquinas mais críticas</span>
+        <span class="muted xs">Clique para abrir o dossiê</span>
       </div>
       <section class="card" id="card-by-machine" style="margin-bottom:16px">
         ${renderMachineRankList(d.byMachine, expandedMachines)}
@@ -1780,8 +1780,8 @@ export function kpiView(root, routeParams = {}) {
 
       ${!isTechUser ? `
         <div class="section-title">
-          <span>👷 Equipe de Manutenção (Somente Maquinário)</span>
-          <span class="muted xs">${(d.people || []).length} manutentor(es)</span>
+          <span>${icon('users', 16)} Equipe de manutenção</span>
+          <span class="muted xs mono">${(d.people || []).length} manutentor(es)</span>
         </div>
         <section class="card">
           <div class="table-wrap">
@@ -1849,27 +1849,27 @@ export function kpiView(root, routeParams = {}) {
 
     $('#kpi-body', root).innerHTML = `
       <div class="section-title" style="margin-top:4px">
-        <span>🎯 Insights da Frota para Tomada de Decisão</span>
-        <a class="btn sm" href="#/frota">🚚 Ir para Gestão de Frota →</a>
+        <span>${icon('target', 16)} Insights da frota</span>
+        <a class="btn sm" href="#/frota">${icon('truck', 16)} Gestão de frota</a>
       </div>
       ${renderInsightsBlock(d.insights)}
 
-      <div class="section-title"><span>📊 Números da Frota no Período</span></div>
+      <div class="section-title"><span>${icon('barChart', 16)} Números da frota no período</span><span class="muted xs">vs período anterior</span></div>
       <div class="kpi-exec-grid">
-        ${canCosts ? execCard('Gasto Total', brl(s.totalCost), '', s.prevTotalCost != null ? `Anterior: ${brl(s.prevTotalCost)}` : 'combustível + manut. + multas', 'var(--accent)', deltaBadge(s.costDeltaPct, true)) : ''}
-        ${canCosts ? execCard('Custo por Km', s.costPerKm != null ? brl(s.costPerKm) : '—', s.costPerKm != null ? '/km' : '', `${numFmt(s.kmDriven)} km rodados`, 'var(--info)') : execCard('Km Rodados', numFmt(s.kmDriven), 'km', `${s.tripsCount || 0} viagem(ns)`, 'var(--info)')}
-        ${execCard('Consumo Médio', s.avgConsumptionKmL != null ? numFmt(s.avgConsumptionKmL, 2) : '—', s.avgConsumptionKmL != null ? 'km/L' : '', `${numFmt(s.fuelLiters, 0)} L${canCosts ? ` • ${brl(s.fuelCost)}` : ''}`, 'var(--ok)')}
-        ${execCard('OS de Frota', s.openedOs ?? 0, '', `${s.completedOs || 0} concluída(s) • ${s.openNow || 0} aberta(s) agora`, 'var(--violet)', deltaBadge(s.openedOsDeltaPct, true))}
-        ${execCard('Frota Operando', `${s.vehiclesActive || 0}/${s.vehiclesTotal || 0}`, '', s.vehiclesStoppedNow ? `${s.vehiclesStoppedNow} parado(s): ${esc((s.stoppedPlates || []).join(', '))}` : 'todos os veículos ativos', s.vehiclesStoppedNow ? 'var(--danger)' : 'var(--ok)')}
+        ${canCosts ? execCard('Gasto total', brl(s.totalCost), '', s.prevTotalCost != null ? `Anterior: ${brl(s.prevTotalCost)}` : 'combustível + manut. + multas', 'var(--accent)', deltaBadge(s.costDeltaPct, true)) : ''}
+        ${canCosts ? execCard('Custo por km', s.costPerKm != null ? brl(s.costPerKm) : '—', s.costPerKm != null ? '/km' : '', `${numFmt(s.kmDriven)} km rodados`, 'var(--info)') : execCard('Km rodados', numFmt(s.kmDriven), 'km', `${s.tripsCount || 0} viagem(ns)`, 'var(--info)')}
+        ${execCard('Consumo médio', s.avgConsumptionKmL != null ? numFmt(s.avgConsumptionKmL, 2) : '—', s.avgConsumptionKmL != null ? 'km/L' : '', `${numFmt(s.fuelLiters, 0)} L${canCosts ? ` • ${brl(s.fuelCost)}` : ''}`, 'var(--ok)')}
+        ${execCard('OS de frota', s.openedOs ?? 0, '', `${s.completedOs || 0} concluída(s) • ${s.openNow || 0} aberta(s)`, 'var(--violet)', deltaBadge(s.openedOsDeltaPct, true))}
+        ${execCard('Frota operando', `${s.vehiclesActive || 0}/${s.vehiclesTotal || 0}`, '', s.vehiclesStoppedNow ? `${s.vehiclesStoppedNow} parado(s): ${esc((s.stoppedPlates || []).join(', '))}` : 'todos os veículos ativos', s.vehiclesStoppedNow ? 'var(--danger)' : 'var(--ok)')}
         ${execCard('Checklists OK', s.checklistOkPct != null ? s.checklistOkPct : '—', s.checklistOkPct != null ? '%' : '', `${s.checklistsCount || 0} realizado(s) • ${s.checklistsWithIssues || 0} com avaria`, (s.checklistsWithIssues || 0) > 0 ? 'var(--warn)' : 'var(--ok)')}
-        ${execCard('Docs / Preventivas', (s.docsExpired || 0) + (s.plansOverdue || 0), '', `${s.docsExpired || 0} doc(s) vencido(s) • ${s.plansOverdue || 0} prev. Km`, ((s.docsExpired || 0) + (s.plansOverdue || 0)) > 0 ? 'var(--danger)' : 'var(--ok)')}
-        ${canCosts ? execCard('Multas Pendentes', s.pendingFinesCount || 0, '', brl(s.pendingFinesAmount || 0), (s.pendingFinesCount || 0) > 0 ? 'var(--danger)' : 'var(--ok)') : ''}
+        ${execCard('Docs e preventivas', (s.docsExpired || 0) + (s.plansOverdue || 0), '', `${s.docsExpired || 0} doc(s) vencido(s) • ${s.plansOverdue || 0} prev. Km`, ((s.docsExpired || 0) + (s.plansOverdue || 0)) > 0 ? 'var(--danger)' : 'var(--ok)')}
+        ${canCosts ? execCard('Multas pendentes', s.pendingFinesCount || 0, '', brl(s.pendingFinesAmount || 0), (s.pendingFinesCount || 0) > 0 ? 'var(--danger)' : 'var(--ok)') : ''}
       </div>
 
       <div class="kpi-charts-2col">
         <section class="card" style="padding:16px">
           <div class="row between" style="margin-bottom:8px">
-            <strong style="font-size:14.5px">📈 ${canCosts ? 'Evolução de Custos da Frota (6 Meses)' : 'OS da Frota (Últimos 6 Meses)'}</strong>
+            <strong style="font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px">${icon('trendingUp', 16)} ${canCosts ? 'Evolução de custos (6 meses)' : 'OS da frota (6 meses)'}</strong>
             <span class="muted xs">Clique no mês para filtrar</span>
           </div>
           <div class="bar-chart-6m">
@@ -1903,30 +1903,30 @@ export function kpiView(root, routeParams = {}) {
         </section>
 
         <section class="card" style="padding:16px">
-          <strong style="font-size:14.5px;display:block;margin-bottom:10px">${canCosts ? '💰 Composição dos Custos no Período' : '🚚 Resumo Operacional'}</strong>
+          <strong style="font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;margin-bottom:12px">${icon(canCosts ? 'dollar' : 'truck', 16)} ${canCosts ? 'Composição dos custos' : 'Resumo operacional'}</strong>
           ${canCosts ? (breakdownEntries.length ? `
             <div class="hbar-list">
               ${breakdownEntries.map(([cat, val]) => `
                 <div class="hbar-row">
                   <div class="hbar-head"><span><strong>${esc(cat)}</strong></span><strong class="mono">${brl(val)}</strong></div>
-                  <div class="hbar-track"><div class="hbar-fill" style="width:${Math.max(6, Math.round((val / maxBreak) * 100))}%;background:var(--info)"></div></div>
+                  <div class="hbar-track"><div class="hbar-fill" style="width:${Math.max(6, Math.round((val / maxBreak) * 100))}%"></div></div>
                 </div>
               `).join('')}
             </div>
-          ` : '<p class="muted small">Nenhum custo lançado no período.</p>') : `
+          ` : '<p class="muted small">Nenhum custo lançado no período</p>') : `
             <div class="kv">
-              <div><span>Viagens no período</span><strong>${s.tripsCount || 0}</strong></div>
-              <div><span>Checklists realizados</span><strong>${s.checklistsCount || 0}</strong></div>
-              <div><span>Documentos a vencer</span><strong>${s.docsExpiring || 0}</strong></div>
-              <div><span>Preventivas atrasadas</span><strong>${s.plansOverdue || 0}</strong></div>
+              <div><span>Viagens no período</span><strong class="mono">${s.tripsCount || 0}</strong></div>
+              <div><span>Checklists realizados</span><strong class="mono">${s.checklistsCount || 0}</strong></div>
+              <div><span>Documentos a vencer</span><strong class="mono">${s.docsExpiring || 0}</strong></div>
+              <div><span>Preventivas atrasadas</span><strong class="mono">${s.plansOverdue || 0}</strong></div>
             </div>
           `}
         </section>
       </div>
 
       <div class="section-title">
-        <span>🚛 Desempenho por Veículo</span>
-        <span class="muted xs">${(d.byVehicle || []).length} veículo(s)</span>
+        <span>${icon('truck', 16)} Desempenho por veículo</span>
+        <span class="muted xs mono">${(d.byVehicle || []).length} veículo(s)</span>
       </div>
       <section class="card">
         <div class="table-wrap">
@@ -2147,16 +2147,16 @@ export function printQrLabels(items, options = {}) {
     .btn {
       appearance: none;
       border: none;
-      background: #d97706;
+      background: #b45309;
       color: #ffffff;
-      font-weight: 700;
+      font-weight: 500;
       font-size: 14px;
-      padding: 9px 18px;
+      padding: 8px 16px;
       border-radius: 8px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       transition: opacity 0.15s;
     }
     .btn:hover { opacity: 0.9; }
@@ -2191,23 +2191,21 @@ export function printQrLabels(items, options = {}) {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1.5px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
       padding-bottom: 6px;
       margin-bottom: 8px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
+      font-size: 11px;
+      font-weight: 500;
       color: #334155;
     }
     .tag-kind {
       padding: 2px 6px;
       border-radius: 4px;
-      font-size: 9px;
-      font-weight: 800;
-      text-transform: uppercase;
+      font-size: 10px;
+      font-weight: 500;
     }
-    .kind-sector { background: #fef3c7; color: #b45309; }
-    .kind-machine { background: #e0f2fe; color: #0369a1; }
+    .kind-sector { background: #fef3c7; color: #92400e; }
+    .kind-machine { background: #f1f5f9; color: #334155; }
 
     .tag-qr {
       width: ${isSingle ? '180px' : '150px'};
@@ -2217,16 +2215,15 @@ export function printQrLabels(items, options = {}) {
     }
     .tag-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 19px;
-      font-weight: 800;
+      font-size: 18px;
+      font-weight: 600;
       color: #000000;
-      letter-spacing: 0.5px;
       margin-top: 6px;
       word-break: break-all;
     }
     .tag-title {
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 500;
       color: #1e293b;
       margin-top: 2px;
       line-height: 1.25;
@@ -2234,17 +2231,16 @@ export function printQrLabels(items, options = {}) {
     .tag-sector-name {
       font-size: 11px;
       color: #64748b;
-      font-weight: 600;
+      font-weight: 500;
       margin-top: 3px;
     }
     .tag-crit-badge {
       display: inline-block;
       margin-top: 6px;
       padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 9px;
-      font-weight: 700;
-      text-transform: uppercase;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 500;
     }
     .crit-alta { background: #fee2e2; color: #991b1b; }
     .crit-media { background: #fef3c7; color: #92400e; }
@@ -2289,7 +2285,7 @@ export function printQrLabels(items, options = {}) {
     </div>
     <div class="print-bar-btns">
       <button class="btn btn-secondary" onclick="window.close()">Fechar</button>
-      <button class="btn" onclick="window.print()">🖨️ Imprimir Agora</button>
+      <button class="btn" onclick="window.print()">Imprimir agora</button>
     </div>
   </div>
 
@@ -2297,15 +2293,15 @@ export function printQrLabels(items, options = {}) {
     ${items.map((it) => `
       <div class="tag-item">
         <div class="tag-top">
-          <span>RUFATO MANUTENÇÃO</span>
+          <span>Rufato Manutenção</span>
           <span class="tag-kind ${it.isSector ? 'kind-sector' : 'kind-machine'}">
-            ${it.isSector ? 'QR SETOR' : 'MÁQUINA'}
+            ${it.isSector ? 'QR Setor' : 'Máquina'}
           </span>
         </div>
         <img class="tag-qr" src="/api/qr/${encodeURIComponent(it.code)}.svg" alt="QR ${esc(it.code)}" />
         <div class="tag-code">${esc(it.code)}</div>
         <div class="tag-title">${esc(it.name || it.code)}</div>
-        ${it.sectorName ? `<div class="tag-sector-name">📍 Setor: ${esc(it.sectorName)}</div>` : ''}
+        ${it.sectorName ? `<div class="tag-sector-name">Setor: ${esc(it.sectorName)}</div>` : ''}
         ${!it.isSector && it.criticality ? `
           <div class="tag-crit-badge crit-${esc(it.criticality)}">Criticidade: ${esc(it.criticality)}</div>
         ` : ''}
@@ -2410,7 +2406,7 @@ export function machinesView(root) {
           </div>
         </div>
         <div class="row wrap" style="gap:12px;margin-top:8px;font-size:12px;color:var(--text-3);align-items:center">
-          <span>💡 <strong>Dica:</strong> Clique na caixinha do QR para selecionar múltiplos itens, ou use <strong>"Imprimir este Setor"</strong> e o botão <strong>"🖨️"</strong> em qualquer etiqueta para imprimir individualmente.</span>
+          <span>Clique na caixa do QR para selecionar múltiplos itens, ou use <strong>Imprimir este setor</strong> e o botão de impressão individual.</span>
         </div>
       </div>
 
@@ -2418,12 +2414,12 @@ export function machinesView(root) {
       ${selectedCodes.size > 0 ? `
         <div class="qr-select-bar no-print">
           <div style="display:flex;align-items:center;gap:8px">
-            <span class="badge" style="background:var(--accent);color:#fff;font-weight:700">${selectedCodes.size}</span>
-            <strong style="font-size:13.5px">${selectedCodes.size === 1 ? '1 selecionado' : `${selectedCodes.size} selecionados`}</strong>
+            <span class="badge mono" style="background:var(--accent);color:var(--accent-fg);font-weight:500;border-color:transparent">${selectedCodes.size}</span>
+            <strong style="font-size:13px;font-weight:500">${selectedCodes.size === 1 ? '1 selecionado' : `${selectedCodes.size} selecionados`}</strong>
           </div>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:8px">
             <button class="btn sm primary" id="btn-print-selected">
-              ${icon('print', 16)} Imprimir Selecionados (${selectedCodes.size})
+              ${icon('print', 16)} Imprimir (${selectedCodes.size})
             </button>
             <button class="btn sm" id="btn-clear-selection">Limpar</button>
           </div>
@@ -2466,35 +2462,35 @@ export function machinesView(root) {
         return `
           <div class="sector-header-row no-print">
             <div style="display:flex;align-items:center;gap:8px">
-              <strong style="font-size:15.5px;text-transform:uppercase;color:var(--text)">${esc(s.name)}</strong>
-              <span class="badge" style="background:var(--surface-3);color:var(--text-2);font-size:11px">${esc(s.code)}</span>
-              <span class="muted xs">• ${sMachines.length} máquina(s)</span>
+              <strong style="font-size:15px;font-weight:500;color:var(--text)">${esc(s.name)}</strong>
+              <span class="tag-pill">${esc(s.code)}</span>
+              <span class="muted xs mono">${sMachines.length} máquina(s)</span>
             </div>
             <div class="sector-header-actions">
-              <button class="btn sm" data-action="toggle-sector" data-sector="${s.id}" style="font-size:12px;padding:4px 10px">
-                ${icon('check', 14)} ${isSectorAllSelected ? 'Desmarcar Setor' : 'Marcar Setor'}
+              <button class="btn sm" data-action="toggle-sector" data-sector="${s.id}">
+                ${icon('check', 16)} ${isSectorAllSelected ? 'Desmarcar setor' : 'Marcar setor'}
               </button>
-              <button class="btn sm primary" data-action="print-sector" data-sector="${s.id}" style="font-size:12px;padding:4px 10px">
-                ${icon('print', 14)} Imprimir este Setor (${allSectorItems.length})
+              <button class="btn sm primary" data-action="print-sector" data-sector="${s.id}">
+                ${icon('print', 16)} Imprimir setor (${allSectorItems.length})
               </button>
             </div>
           </div>
 
           <div class="qr-grid" style="margin-bottom:24px">
             <!-- Card QR do Setor -->
-            <div class="qr-card ${selectedCodes.has(s.code) ? 'selected' : ''}" data-qr-code="${esc(s.code)}" data-is-sector="1" style="border-color:hsl(36 100% 56% / 0.5);cursor:pointer">
+            <div class="qr-card ${selectedCodes.has(s.code) ? 'selected' : ''}" data-qr-code="${esc(s.code)}" data-is-sector="1" style="border-color:var(--accent);cursor:pointer">
               <div class="qr-card-check" data-check-qr="${esc(s.code)}" title="Selecionar para impressão">
-                ${selectedCodes.has(s.code) ? icon('check', 14, 3) : ''}
+                ${selectedCodes.has(s.code) ? icon('check', 14, 2) : ''}
               </div>
-              <button class="qr-card-print-btn" data-print-single="${esc(s.code)}" title="Imprimir este QR Code separadamente">
+              <button class="qr-card-print-btn" data-print-single="${esc(s.code)}" title="Imprimir este QR Code">
                 ${icon('print', 14)}
               </button>
               <div class="qr">
                 <img src="/api/qr/${encodeURIComponent(s.code)}.svg" alt="QR do setor ${esc(s.name)}" loading="lazy" />
               </div>
               <strong>${esc(s.code)}</strong>
-              <div class="muted xs" style="margin-top:2px">📍 QR do Setor ${esc(s.name)}</div>
-              <div class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:10px;margin-top:6px;display:inline-block">QR SETOR</div>
+              <div class="muted xs" style="margin-top:4px">${esc(s.name)}</div>
+              <div class="badge" style="background:var(--accent-soft);color:var(--accent-text);font-size:11px;margin-top:8px">QR setor</div>
             </div>
 
             <!-- Cards das Máquinas do Setor -->
@@ -2688,7 +2684,7 @@ export function syncView(root) {
       <div class="section-title"><span>Pendentes de envio</span><span class="badge pending">${pend.length}</span></div>
       ${pend.length ? `<section class="card tight">${pend.map((o) => `
         <div class="part-row small"><div class="grow"><strong>${TYPE[o.type] || o.type}</strong> • ${woNum(o.woId)}<div class="muted xs">${esc(userName(o.userId))} • ${fmtDateTime(o.localTime)}${o.attempts ? ` • ${o.attempts} tentativa(s): ${esc(o.lastError || '')}` : ''}</div></div>
-        ${o.type === 'attach' ? `<span class="muted xs">${Math.round((o.payload.dataUrl?.length || 0) / 1365)} KB</span>` : ''}</div>`).join('')}</section>` : '<p class="muted small">Nada pendente. ✓</p>'}
+        ${o.type === 'attach' ? `<span class="muted xs mono">${Math.round((o.payload.dataUrl?.length || 0) / 1365)} KB</span>` : ''}</div>`).join('')}</section>` : '<p class="muted small">Nada pendente</p>'}
 
       <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
         <div style="display:flex;align-items:center;gap:8px">
@@ -2737,7 +2733,7 @@ export function syncView(root) {
         toast('Reenviando todos os registros...', 'info');
         const r = await retryAllFailed();
         if (r?.network) toast('Sem conexão — tentaremos de novo automaticamente', 'warn');
-        else toast(r?.failed?.length ? `${r.failed.length} registro(s) não aceito(s)` : 'Tudo sincronizado com sucesso!', r?.failed?.length ? 'err' : 'ok');
+        else toast(r?.failed?.length ? `${r.failed.length} registro(s) não aceito(s)` : 'Sincronizado', r?.failed?.length ? 'err' : 'ok');
         loadConflicts();
       };
     }
@@ -2782,28 +2778,25 @@ export function configView(root) {
       <div class="page-head"><div><h1>Configurações</h1></div></div>
 
       ${isAdm ? `
-      <section class="card" style="border: 1.5px solid #25d366; background: linear-gradient(135deg, rgba(37,211,102,0.08) 0%, rgba(37,211,102,0.02) 100%); position: relative; overflow: hidden; margin-bottom: 14px;">
-        <div style="position:absolute; right:-12px; bottom:-12px; opacity:0.07; color:#25d366; pointer-events:none;">
-          ${icon('message', 96)}
-        </div>
-        <div class="row" style="align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <section class="card" style="margin-bottom:16px">
+        <div class="row" style="align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
           <div style="flex:1;min-width:260px">
-            <div class="row" style="gap:8px;align-items:center;margin-bottom:6px">
-              <span class="ico" style="color:#25d366;display:inline-flex">${icon('message', 22)}</span>
-              <strong style="font-size:16px">Configuração do WhatsApp</strong>
-              <span class="badge ${isSuper ? 'role-super' : 'role-admin'}" style="font-size:11px;padding:3px 8px">
+            <div class="row" style="gap:8px;align-items:center;margin-bottom:8px">
+              <span class="muted" style="display:inline-flex">${icon('message', 16)}</span>
+              <strong style="font-size:15px;font-weight:500">Configuração do WhatsApp</strong>
+              <span class="badge ${isSuper ? 'role-super' : 'role-admin'}">
                 ${isSuper ? 'Super Admin' : 'Admin'}
               </span>
             </div>
             <p class="muted small" style="margin:0 0 12px;line-height:1.45">
-              Conecte o bot via QR Code, selecione o grupo de manutenção da Móveis Rufato e teste os disparos automáticos de chamados e máquinas paradas.
+              Conecte o bot via QR Code, selecione o grupo de manutenção da Móveis Rufato e configure disparos de chamados e máquinas paradas.
             </p>
-            <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
-              <a href="/whatsapp" target="_blank" rel="noopener noreferrer" class="btn primary sm" id="btn-open-whatsapp" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:#25d366;border-color:#25d366;color:#ffffff;font-weight:600;box-shadow:0 2px 8px rgba(37,211,102,0.3)">
-                ${icon('message', 18)} WhatsApp Fábrica (/whatsapp) ↗
+            <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+              <a href="/whatsapp" target="_blank" rel="noopener noreferrer" class="btn primary sm" id="btn-open-whatsapp">
+                ${icon('message', 16)} WhatsApp Fábrica ${icon('externalLink', 14)}
               </a>
-              <a href="/whatsapp-frota" target="_blank" rel="noopener noreferrer" class="btn primary sm" id="btn-open-whatsapp-frota" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:#0284c7;border-color:#0284c7;color:#ffffff;font-weight:600;box-shadow:0 2px 8px rgba(2,132,199,0.3)">
-                ${icon('truck', 18)} WhatsApp & Evolution da Frota (/whatsapp-frota) ↗
+              <a href="/whatsapp-frota" target="_blank" rel="noopener noreferrer" class="btn sm" id="btn-open-whatsapp-frota">
+                ${icon('truck', 16)} WhatsApp Frota ${icon('externalLink', 14)}
               </a>
             </div>
           </div>
@@ -2813,8 +2806,8 @@ export function configView(root) {
 
       <section class="card">
         <strong>Aparência do aplicativo</strong>
-        <p class="muted small">Alterne entre o tema claro clean e o tema escuro industrial.</p>
-        <div class="segmented" id="seg-theme" style="margin-top:10px">
+        <p class="muted small">Alterne entre o tema claro e o tema escuro grafite</p>
+        <div class="segmented" id="seg-theme" style="margin-top:12px">
           <button data-th="light" class="${currentTheme === 'light' ? 'active' : ''}">${icon('sun', 16)} Claro</button>
           <button data-th="dark" class="${currentTheme === 'dark' ? 'active' : ''}">${icon('moon', 16)} Escuro</button>
         </div>
@@ -2822,30 +2815,30 @@ export function configView(root) {
       <section class="card">
         <div class="row" style="align-items:center;justify-content:space-between;gap:12px">
           <div>
-            <strong>Notificações Web Push no Aparelho</strong>
-            <p class="muted small" style="margin-top:2px">Receba alertas em tempo real de chamados e máquinas paradas, mesmo com o celular bloqueado ou minimizado.</p>
+            <strong>Notificações Web Push no aparelho</strong>
+            <p class="muted small" style="margin-top:4px">Receba alertas em tempo real de chamados e máquinas paradas</p>
           </div>
-          <span class="badge ${perm === 'granted' ? 'ok' : perm === 'denied' ? 'alarm' : 'warn'}">
-            ${perm === 'granted' ? 'Ativadas ✓' : perm === 'denied' ? 'Bloqueadas ✕' : 'Desativadas'}
+          <span class="badge ${perm === 'granted' ? 'ok' : perm === 'denied' ? 'danger' : 'warn'}">
+            ${perm === 'granted' ? 'Ativadas' : perm === 'denied' ? 'Bloqueadas' : 'Desativadas'}
           </span>
         </div>
         <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
           ${perm !== 'granted' ? `
             <button class="btn primary sm" id="btn-perm">
-              ${icon('bell', 16)} Ativar Notificações no Celular
+              ${icon('bell', 16)} Ativar notificações
             </button>
           ` : `
-            <button class="btn ok sm" id="btn-re-subscribe">
-              ${icon('check', 16)} Sincronizar Inscrição Push
+            <button class="btn success sm" id="btn-re-subscribe">
+              ${icon('check', 16)} Sincronizar inscrição push
             </button>
           `}
           <button class="btn sm" id="btn-test-push">
-            🔔 Testar Notificação no Celular
+            ${icon('bell', 16)} Testar notificação
           </button>
         </div>
         ${perm === 'denied' ? `
-          <div class="info-box warn small" style="margin-top:10px">
-            ⚠️ As notificações foram bloqueadas no navegador. Para reativar, clique no ícone de configurações ao lado do endereço do site e altere "Notificações" para "Permitir".
+          <div class="warn-box small" style="margin-top:12px">
+            As notificações foram bloqueadas no navegador. Altere a permissão nas configurações do site para permitir avisos.
           </div>
         ` : ''}
       </section>
@@ -2865,7 +2858,7 @@ export function configView(root) {
       document.documentElement.setAttribute('data-theme', th);
       localStorage.setItem('nova-os:theme', th);
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', th === 'dark' ? '#0b0f17' : '#ffffff');
+      if (meta) meta.setAttribute('content', th === 'dark' ? '#141415' : '#fafafa');
       const btn = document.querySelector('#btn-theme');
       if (btn) {
         btn.innerHTML = icon(th === 'dark' ? 'sun' : 'moon', 18);
@@ -2877,7 +2870,7 @@ export function configView(root) {
     $('#btn-perm', root)?.addEventListener('click', async () => {
       if (window.NovaPush?.setup) {
         const res = await window.NovaPush.setup(true);
-        if (res.status === 'granted') toast('Notificações ativadas com sucesso!', 'ok');
+        if (res.status === 'granted') toast('Notificações ativadas', 'ok');
         else toast('Permissão de notificação: ' + res.status, 'warn');
       } else {
         await Notification.requestPermission();
@@ -2886,9 +2879,9 @@ export function configView(root) {
     });
     $('#btn-re-subscribe', root)?.addEventListener('click', async () => {
       if (window.NovaPush?.setup) {
-        toast('Sincronizando inscrição push...', 'info', 1500);
+        toast('Sincronizando inscrição push', 'info', 1500);
         await window.NovaPush.setup(false);
-        toast('Inscrição push sincronizada com sucesso!', 'ok');
+        toast('Inscrição push sincronizada', 'ok');
       }
     });
     $('#btn-test-push', root)?.addEventListener('click', async () => {
@@ -2915,31 +2908,31 @@ export function loginView(root) {
     <div class="login-wrap">
       <div class="login-card">
         <div class="login-brand">
-          <div class="login-logo">${icon('wrench', 30)}</div>
+          <div class="login-logo">${icon('wrench', 20)}</div>
           <h1>Nova OS</h1>
-          <p>Móveis Rufato • Sistema de Manutenção</p>
+          <p>Móveis Rufato • Manutenção e Frota</p>
         </div>
 
         <form class="login-form" id="form-login">
           <div class="login-field">
-            <label for="login-input">Usuário ou E-mail</label>
+            <label for="login-input">Usuário ou e-mail</label>
             <div class="input-wrap">
-              <span class="input-ico">${icon('user', 18)}</span>
-              <input class="input" id="login-input" type="text" placeholder="Ex: moisestj86@gmail.com ou reinilson" required autofocus autocomplete="username" />
+              <span class="input-ico">${icon('user', 16)}</span>
+              <input class="input" id="login-input" type="text" placeholder="Usuário ou e-mail" required autofocus autocomplete="username" />
             </div>
           </div>
 
           <div class="login-field">
-            <label for="pass-input">Senha de Acesso</label>
+            <label for="pass-input">Senha</label>
             <div class="input-wrap">
-              <span class="input-ico">${icon('lock', 18)}</span>
-              <input class="input" id="pass-input" type="password" placeholder="Digite sua senha" required autocomplete="current-password" />
-              <button type="button" class="toggle-pass" id="btn-toggle-pass" aria-label="Mostrar ou ocultar senha">${icon('eye', 18)}</button>
+              <span class="input-ico">${icon('lock', 16)}</span>
+              <input class="input" id="pass-input" type="password" placeholder="Senha" required autocomplete="current-password" />
+              <button type="button" class="toggle-pass" id="btn-toggle-pass" aria-label="Mostrar ou ocultar senha">${icon('eye', 16)}</button>
             </div>
           </div>
 
           <button type="submit" class="btn-login" id="btn-submit-login">
-            <span>Entrar no Sistema</span> ${icon('chev', 18)}
+            <span>Entrar</span> ${icon('chev', 16)}
           </button>
         </form>
       </div>
@@ -2968,7 +2961,7 @@ export function loginView(root) {
 
     try {
       const user = await login(u, p);
-      toast(`Bem-vindo(a), ${user.name}!`);
+      toast(`Sessão iniciada como ${user.name}`);
       if (location.hash === '#/' || !location.hash) {
         window.dispatchEvent(new HashChangeEvent('hashchange'));
       } else {
@@ -2977,7 +2970,7 @@ export function loginView(root) {
     } catch (err) {
       toast(err.message || 'Falha no login', 'alarm');
       submitBtn.disabled = false;
-      submitBtn.innerHTML = `<span>Entrar no Sistema</span> ${icon('chev', 18)}`;
+      submitBtn.innerHTML = `<span>Entrar</span> ${icon('chev', 16)}`;
       passInp.focus();
     }
   };
@@ -3118,23 +3111,23 @@ export function cadastrosView(root, params = {}) {
                     <span class="crit crit-${m.criticality}"></span>
                     ${m.active ? '' : '<span class="badge" style="background:var(--danger-soft);color:var(--danger)">Inativa</span>'}
                   </div>
-                  <div class="muted small" style="margin-top:2px">
-                    <span class="mono" style="font-weight:700;color:var(--accent)">TAG ${esc(m.code)}</span>
-                    • <span>${esc(m.sector_name || 'Setor')}</span>
+                  <div class="muted small" style="margin-top:4px">
+                    <span class="tag-pill">${esc(m.code)}</span>
+                    <span>${esc(m.sector_name || 'Setor')}</span>
                   </div>
-                  <div class="row wrap" style="gap:8px;margin-top:6px">
-                    <span class="badge" style="background:var(--surface-2);font-size:11px" title="Custo de máquina parada por hora">
-                      💰 R$ ${Number(m.hourly_cost || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}/hora
+                  <div class="row wrap" style="gap:8px;margin-top:8px">
+                    <span class="badge mono" title="Custo de máquina parada por hora">
+                      R$ ${Number(m.hourly_cost || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}/h
                     </span>
-                    <span class="badge" style="background:var(--surface-2);font-size:11px" title="Horas de funcionamento diário">
-                      ⏱️ ${m.operating_hours_per_day || 8}h/dia
+                    <span class="badge mono" title="Horas de funcionamento diário">
+                      ${icon('clock', 12)} ${m.operating_hours_per_day || 8}h/dia
                     </span>
-                    <span class="badge" style="background:var(--surface-2);font-size:11px" title="Ficha de preventiva padrão">
-                      📋 ${(() => {
+                    <span class="badge" title="Ficha de preventiva padrão">
+                      ${icon('clipboard', 12)} ${(() => {
                         try {
                           const items = m.default_checklist_json ? JSON.parse(m.default_checklist_json) : [];
-                          return items.length ? `${items.length} itens no checklist padrão` : 'Sem checklist padrão';
-                        } catch { return 'Sem checklist padrão'; }
+                          return items.length ? `${items.length} itens padrão` : 'Sem checklist';
+                        } catch { return 'Sem checklist'; }
                       })()}
                     </span>
                   </div>
@@ -3180,10 +3173,10 @@ export function cadastrosView(root, params = {}) {
                   <span class="badge-tag">${esc(s.code)}</span>
                 </div>
                 <div class="grow">
-                  <strong style="font-size:16px">${esc(s.name)}</strong>
-                  <div class="muted small" style="margin-top:2px">Código: <span class="mono">${esc(s.code)}</span></div>
-                  <div class="small" style="margin-top:4px;color:var(--text-2)">
-                    🏭 ${s.machine_count || 0} máquina(s) vinculada(s)
+                  <strong style="font-size:15px;font-weight:500">${esc(s.name)}</strong>
+                  <div class="muted small" style="margin-top:4px">Código: <span class="tag-pill">${esc(s.code)}</span></div>
+                  <div class="small" style="margin-top:4px;color:var(--text-2);display:inline-flex;align-items:center;gap:6px">
+                    ${icon('factory', 14)} ${s.machine_count || 0} máquina(s) vinculada(s)
                   </div>
                 </div>
               </div>
@@ -3210,8 +3203,8 @@ export function cadastrosView(root, params = {}) {
         return '<div class="empty"><p class="muted">Nenhuma etiqueta encontrada para a busca.</p></div>';
       }
       return `
-        <div class="info-box small" style="margin-bottom:14px">
-          💡 Clique em qualquer etiqueta QR para ampliar ou usar o botão <strong>"🖨️"</strong> para imprimir individualmente. Use <strong>"Imprimir este Setor"</strong> para gerar todas as etiquetas daquele setor.
+        <div class="info-box small" style="margin-bottom:16px">
+          Clique em uma etiqueta QR para ampliar ou use o botão de impressão para gerar etiquetas individuais ou do setor completo.
         </div>
         ${secList.map((s) => {
           const sMachines = machines.filter((m) => m.sector_id === s.id && (!ql || `${m.code} ${m.name} ${s.name} ${s.code}`.toLowerCase().includes(ql)));
@@ -3219,10 +3212,10 @@ export function cadastrosView(root, params = {}) {
             <div class="section-title" style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
               <div>
                 <span>Setor: ${esc(s.name)} (${esc(s.code)})</span>
-                <span class="muted xs">• ${sMachines.length} máquina(s)</span>
+                <span class="muted xs mono">• ${sMachines.length} máquina(s)</span>
               </div>
-              <button class="btn sm primary" data-cad-print-sector="${s.id}" style="font-size:11.5px;padding:3px 10px">
-                ${icon('print', 13)} Imprimir este Setor (${sMachines.length + 1})
+              <button class="btn sm primary" data-cad-print-sector="${s.id}">
+                ${icon('print', 14)} Imprimir setor (${sMachines.length + 1})
               </button>
             </div>
             <div class="qr-grid">
@@ -3232,8 +3225,8 @@ export function cadastrosView(root, params = {}) {
                 </button>
                 <div class="qr"><img src="/api/qr/${encodeURIComponent(s.code)}.svg" alt="QR Setor ${esc(s.name)}" loading="lazy" /></div>
                 <strong>${esc(s.code)}</strong>
-                <div class="muted xs">📍 QR do Setor ${esc(s.name)}</div>
-                <div class="badge" style="background:var(--accent-soft);color:var(--accent);font-size:10px;margin-top:4px">QR SETOR</div>
+                <div class="muted xs">${esc(s.name)}</div>
+                <div class="badge" style="background:var(--accent-soft);color:var(--accent-text);font-size:11px;margin-top:4px">QR setor</div>
               </div>
               ${sMachines.map((m) => `
                 <div class="qr-card" data-qr-modal="${m.id}" style="cursor:pointer">
@@ -3538,7 +3531,7 @@ export function cadastrosView(root, params = {}) {
         <div class="row wrap" style="gap:10px">
           <label class="field grow" style="min-width:140px">
             <span>TAG / Código da Máquina *</span>
-            <input class="input" id="m-code" required value="${esc(target?.code || '')}" placeholder="Ex: M-TOR01" style="font-family:var(--font-display);font-weight:700;text-transform:uppercase" />
+            <input class="input mono" id="m-code" required value="${esc(target?.code || '')}" placeholder="Ex: M-TOR01" style="font-weight:500" />
           </label>
 
           <label class="field grow" style="min-width:180px">
@@ -3584,8 +3577,8 @@ export function cadastrosView(root, params = {}) {
             <span class="muted xs">1 item por linha</span>
           </div>
           <textarea class="input" id="m-checklist" rows="4" placeholder="Ex.:&#10;Verificar nível e vazamentos de óleo lubrificante&#10;Inspecionar aperto de parafusos e alinhamento de correias&#10;Limpeza de filtros de ar e dissipadores de calor&#10;Checar ruídos e temperatura dos mancais e rolamentos&#10;Testar botões de emergência e proteções">${esc(initialChecklistText)}</textarea>
-          <span class="muted xs" style="margin-top:2px;display:block">
-            📋 Esses itens serão carregados automaticamente como checklist padrão ao criar preventivas para este equipamento, podendo ser editados ou complementados no momento da OS.
+          <span class="muted xs" style="margin-top:4px;display:block">
+            Esses itens são carregados como checklist padrão nas preventivas deste equipamento.
           </span>
         </label>
 
@@ -3633,7 +3626,7 @@ export function cadastrosView(root, params = {}) {
             prevBox.innerHTML = `<img src="${dataUrl}" />`;
             const uploadedUrl = await uploadImage(dataUrl);
             currentImg = uploadedUrl;
-            toast('Foto salva!');
+            toast('Foto salva');
           } catch (err) {
             toast('Erro ao processar imagem: ' + err.message, 'alarm');
           }
@@ -3661,12 +3654,12 @@ export function cadastrosView(root, params = {}) {
               await updateMachine(target.id, {
                 code, name, sectorId, criticality, hourlyCost, operatingHoursPerDay, imageUrl: currentImg, defaultChecklist, active
               });
-              toast('Máquina atualizada!');
+              toast('Máquina atualizada');
             } else {
               await createMachine({
                 code, name, sectorId, criticality, hourlyCost, operatingHoursPerDay, imageUrl: currentImg, defaultChecklist
               });
-              toast('Nova máquina cadastrada com sucesso!');
+              toast('Nova máquina cadastrada');
             }
             modal.close();
             await loadBoot();
@@ -3690,7 +3683,7 @@ export function cadastrosView(root, params = {}) {
       <form id="form-sector" style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
         <label class="field">
           <span>Código do Setor *</span>
-          <input class="input" id="sec-code" required value="${esc(target?.code || '')}" placeholder="Ex: S-USI" style="text-transform:uppercase;font-weight:700" />
+          <input class="input mono" id="sec-code" required value="${esc(target?.code || '')}" placeholder="Ex: S-USI" style="font-weight:500" />
         </label>
         <label class="field">
           <span>Nome do Setor *</span>
@@ -3710,10 +3703,10 @@ export function cadastrosView(root, params = {}) {
           try {
             if (isEdit) {
               await updateSector(target.id, { code, name });
-              toast('Setor atualizado!');
+              toast('Setor atualizado');
             } else {
               await createSector({ code, name });
-              toast('Novo setor cadastrado com sucesso!');
+              toast('Novo setor cadastrado');
             }
             modal.close();
             await loadBoot();
@@ -3771,12 +3764,12 @@ export function cadastrosView(root, params = {}) {
         </label>
 
         <label class="field">
-          <span>WhatsApp / Celular (Para Abertura de OS via Robô)</span>
-          <div class="row" style="gap:6px">
-            <span style="display:flex;align-items:center;padding:0 10px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;color:#10b981">📱 +55</span>
+          <span>WhatsApp / Celular (para abertura de OS via robô)</span>
+          <div class="row" style="gap:8px">
+            <span class="mono" style="display:flex;align-items:center;gap:4px;padding:0 12px;height:44px;background:var(--surface-2);border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-size:13px;font-weight:500;color:var(--ok-text)">${icon('smartphone', 14)} +55</span>
             <input class="input" id="u-phone" type="tel" value="${esc(target?.phone || '')}" placeholder="DDD + Número (ex: 32999887766)" style="flex:1" />
           </div>
-          <span class="muted xs" style="color:#10b981">Com este número cadastrado, o colaborador abre OS pelo WhatsApp sem precisar de login.</span>
+          <span class="muted xs">Com este número cadastrado, o colaborador abre OS pelo WhatsApp sem login.</span>
         </label>
 
         ${canChooseRole ? `
@@ -3846,7 +3839,7 @@ export function cadastrosView(root, params = {}) {
             prevBox.innerHTML = `<img src="${dataUrl}" style="border-radius:50%" />`;
             const uploadedUrl = await uploadImage(dataUrl);
             currentAvatar = uploadedUrl;
-            toast('Foto salva!');
+            toast('Foto salva');
           } catch (err) {
             toast('Erro ao processar imagem: ' + err.message, 'alarm');
           }
@@ -3869,12 +3862,12 @@ export function cadastrosView(root, params = {}) {
               await updateUser(target.id, {
                 name, username, email, phone, role, sectorId, teamId, specialty, password: password || undefined, avatarUrl: currentAvatar
               });
-              toast('Usuário atualizado com sucesso!');
+              toast('Usuário atualizado');
             } else {
               await createUser({
                 name, username, email, phone, role, sectorId, teamId, specialty, password, avatarUrl: currentAvatar
               });
-              toast('Novo colaborador cadastrado com sucesso!');
+              toast('Novo colaborador cadastrado');
             }
             modal.close();
             await loadBoot();
@@ -3925,7 +3918,7 @@ export function changePasswordModal() {
         try {
           await changePassword(curr, npass);
           modal.close();
-          toast('Senha alterada com sucesso!');
+          toast('Senha alterada');
         } catch (err) {
           toast(err.message || 'Erro ao alterar senha', 'alarm');
         }
@@ -3944,10 +3937,10 @@ export function showMachineQRModal(m) {
       <h2 style="margin-bottom:4px">Etiqueta QR Code • ${esc(m.code)}</h2>
       <p class="muted small">${esc(m.name)} • Setor ${esc(m.sector_name || 'Geral')}</p>
 
-      <div class="qr-preview-box" style="margin:16px auto;padding:16px;background:#ffffff;border-radius:12px;display:inline-block;box-shadow:0 4px 16px rgba(0,0,0,0.15)">
+      <div class="qr-preview-box" style="margin:16px auto;padding:16px;background:#ffffff;border-radius:12px;display:inline-block;border:1px solid var(--border-strong)">
         <img src="${qrUrl}" alt="QR ${esc(m.code)}" style="width:200px;height:200px;display:block;margin:0 auto" />
-        <div style="margin-top:10px;font-family:monospace;font-weight:700;font-size:18px;color:#000000">TAG: ${esc(m.code)}</div>
-        <div style="font-size:12px;color:#555555;margin-top:2px">${esc(m.name)}</div>
+        <div class="mono" style="margin-top:12px;font-weight:600;font-size:18px;color:#171717">TAG: ${esc(m.code)}</div>
+        <div style="font-size:12px;color:#525252;margin-top:4px">${esc(m.name)}</div>
       </div>
 
       <p class="muted xs" style="max-width:340px;margin:0 auto 16px">
@@ -3979,26 +3972,26 @@ export function showSectorQRModal(s) {
   const boot = state.boot;
   const sectorMachines = boot?.machines ? boot.machines.filter((m) => m.sector_id === s.id && m.active !== 0) : [];
   sheet(`
-    <div style="text-align:center;padding:10px 0">
-      <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:11px;text-transform:uppercase">QR Code do Setor</span>
-      <h2 style="margin:6px 0 2px">Setor ${esc(s.name)}</h2>
-      <p class="muted small">Código: <span class="mono" style="font-weight:700">${esc(s.code)}</span> • ${sectorMachines.length} máquina(s) vinculada(s)</p>
+    <div style="text-align:center;padding:12px 0">
+      <span class="badge" style="background:var(--accent-soft);color:var(--accent-text);font-size:12px">QR Code do setor</span>
+      <h2 style="margin:8px 0 4px">Setor ${esc(s.name)}</h2>
+      <p class="muted small">Código: <span class="mono" style="font-weight:500">${esc(s.code)}</span> • ${sectorMachines.length} máquina(s) vinculada(s)</p>
 
-      <div class="qr-preview-box" style="margin:16px auto;padding:16px;background:#ffffff;border-radius:12px;display:inline-block;box-shadow:0 4px 16px rgba(0,0,0,0.15)">
+      <div class="qr-preview-box" style="margin:16px auto;padding:16px;background:#ffffff;border-radius:12px;display:inline-block;border:1px solid var(--border-strong)">
         <img src="${qrUrl}" alt="QR Setor ${esc(s.name)}" style="width:200px;height:200px;display:block;margin:0 auto" />
-        <div style="margin-top:10px;font-family:monospace;font-weight:700;font-size:18px;color:#000000">SETOR: ${esc(s.code)}</div>
-        <div style="font-size:13px;font-weight:600;color:#333333;margin-top:2px">${esc(s.name)}</div>
-        <div style="font-size:11px;color:#666666;margin-top:2px">${sectorMachines.length} máquina(s) vinculada(s)</div>
+        <div class="mono" style="margin-top:12px;font-weight:600;font-size:18px;color:#171717">Setor: ${esc(s.code)}</div>
+        <div style="font-size:13px;font-weight:500;color:#171717;margin-top:4px">${esc(s.name)}</div>
+        <div style="font-size:12px;color:#525252;margin-top:2px">${sectorMachines.length} máquina(s) vinculada(s)</div>
       </div>
 
       <p class="muted xs" style="max-width:360px;margin:0 auto 16px">
-        Ao escanear esta etiqueta com o celular, a tela de abertura de OS abrirá exibindo <strong>somente as máquinas vinculadas a este setor</strong> para o operador ou solicitante selecionar.
+        Ao escanear esta etiqueta com o celular, a abertura de OS exibe <strong>somente as máquinas deste setor</strong> para seleção.
       </p>
 
       <div class="row wrap" style="gap:8px;justify-content:center">
-        <button class="btn primary sm" id="btn-print-sector-qr">${icon('print', 16)} Imprimir Apenas Este QR</button>
-        <button class="btn sm" id="btn-print-sector-all" style="background:var(--surface-3);color:var(--text)">${icon('print', 16)} Imprimir Setor Completo (${sectorMachines.length + 1})</button>
-        <button class="btn sm" id="btn-test-sector-qr">${icon('external', 16)} Testar Abertura</button>
+        <button class="btn primary sm" id="btn-print-sector-qr">${icon('print', 16)} Imprimir este QR</button>
+        <button class="btn sm" id="btn-print-sector-all">${icon('print', 16)} Imprimir setor (${sectorMachines.length + 1})</button>
+        <button class="btn sm" id="btn-test-sector-qr">${icon('externalLink', 16)} Testar abertura</button>
         <button class="btn sm" data-close>Fechar</button>
       </div>
     </div>

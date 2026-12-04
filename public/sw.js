@@ -1,6 +1,6 @@
 // Service worker: guarda o "casco" do app para abrir mesmo sem internet
 // e gerencia Web Push em segundo plano com celular bloqueado ou minimizado.
-const VERSION = 'nova-os-v36';
+const VERSION = 'nova-os-v38';
 const SHELL = [
   '/', '/index.html', '/checklist-frota.html', '/css/styles.css', '/js/app.js', '/js/store.js', '/js/ui.js', '/js/views.js', '/js/fleet.js', '/js/scanner.js',
   '/manifest.webmanifest', '/icons/icon.svg', '/vendor/jsQR.js',
@@ -35,7 +35,7 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       })
-      .catch(async () => (await caches.match(req)) || (req.mode === 'navigate' ? caches.match('/index.html') : Response.error()))
+      .catch(async () => (await caches.match(req, { ignoreSearch: true })) || (req.mode === 'navigate' ? caches.match('/index.html') : Response.error()))
   );
 });
 

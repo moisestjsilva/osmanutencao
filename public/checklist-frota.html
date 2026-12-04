@@ -4,75 +4,139 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-  <title>📋 Checklist de Viagem — Frota</title>
+  <title>Checklist de Viagem — Nova OS Frota</title>
   <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
-    rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      const saved = localStorage.getItem('nova-os:theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', saved);
+    })();
+  </script>
   <style>
-    :root {
-      --bg: #f1f5f9;
+    :root,
+    [data-theme="light"] {
+      --bg: #fafafa;
       --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-2: #334155;
-      --text-3: #64748b;
-      --ok: #059669;
-      --ok-soft: #ecfdf5;
-      --danger: #e11d48;
-      --danger-soft: #fff1f2;
-      --info: #0284c7;
-      --info-soft: #f0f9ff;
-      --accent: #d97706;
+      --surface-2: #f4f4f5;
+      --surface-3: #e8e8eb;
+      --border: rgba(23, 23, 23, 0.08);
+      --border-strong: rgba(23, 23, 23, 0.15);
+      --text: #171717;
+      --text-2: #525252;
+      --text-3: #737373;
+      --accent: #b45309;
+      --accent-fg: #ffffff;
+      --accent-hover: #92400e;
+      --accent-soft: rgba(180, 83, 9, 0.09);
+      --accent-text: #92400e;
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.09);
+      --ok-text: #15803d;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.08);
+      --danger-text: #b91c1c;
+      --info: #3f5166;
+      --info-soft: rgba(63, 81, 102, 0.08);
+      --info-text: #334155;
+      --header-bg: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.06);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    [data-theme="dark"] {
+      --bg: #141415;
+      --surface: #19191b;
+      --surface-2: #232325;
+      --surface-3: #2c2c30;
+      --border: rgba(237, 237, 237, 0.08);
+      --border-strong: rgba(237, 237, 237, 0.14);
+      --text: #ededed;
+      --text-2: #a1a1a6;
+      --text-3: #85858b;
+      --accent: #f59e0b;
+      --accent-fg: #141415;
+      --accent-hover: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.12);
+      --accent-text: #f59e0b;
+      --ok: #4cc38a;
+      --ok-soft: rgba(76, 195, 138, 0.12);
+      --ok-text: #6dd4a3;
+      --danger: #e5484d;
+      --danger-soft: rgba(229, 72, 77, 0.12);
+      --danger-text: #f28b8e;
+      --info: #8fb6ff;
+      --info-soft: rgba(143, 182, 255, 0.10);
+      --info-text: #a8c5ff;
+      --header-bg: #0f0f10;
+      --shadow-sm: none;
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
+
+    :root {
+      --font: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.5;
       background: var(--bg);
       color: var(--text);
       padding-bottom: 96px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
     }
 
     .top-header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: #0f172a;
-      color: #fff;
-      padding: 14px 16px;
+      min-height: 56px;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      gap: 12px;
     }
 
     .top-header h1 {
       margin: 0;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 16.5px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
     }
 
     .top-header small {
       display: block;
-      font-size: 11.5px;
-      color: #94a3b8;
+      font-size: 12px;
+      color: var(--text-3);
       margin-top: 2px;
     }
 
     .wrap {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
-      padding: 12px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -80,50 +144,50 @@
 
     .card {
       background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
     }
 
     .field {
       display: block;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .field:last-child {
-      margin-bottom: 0;
-    }
+    .field:last-child { margin-bottom: 0; }
 
-    .field>span {
+    .field > span {
       display: block;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 500;
       color: var(--text-2);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .input,
     .select,
     textarea {
       width: 100%;
-      min-height: 46px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border-strong);
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 400;
       font-family: inherit;
       outline: none;
+      transition: border-color 150ms var(--ease);
     }
+
+    textarea { min-height: 84px; resize: vertical; }
 
     .input:focus,
     .select:focus,
     textarea:focus {
-      border-color: var(--info);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      border-color: var(--accent);
     }
 
     .type-grid {
@@ -133,44 +197,49 @@
     }
 
     .type-btn {
-      min-height: 46px;
-      border-radius: 12px;
-      border: 2px solid var(--border-strong);
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
       background: var(--surface-2);
       color: var(--text-2);
-      font-weight: 800;
+      font-weight: 500;
       font-size: 14px;
       cursor: pointer;
-      transition: all .15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
     }
 
     .type-btn.active {
-      border-color: var(--info);
-      background: var(--info);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-fg);
     }
 
     .stage-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 14.5px;
-      font-weight: 800;
+      font-size: 15px;
+      font-weight: 500;
       padding-bottom: 8px;
-      margin-bottom: 10px;
-      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      color: var(--text);
     }
 
     .item-row {
       background: var(--surface-2);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
       margin-bottom: 8px;
-      transition: all .15s;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
     }
+
+    .item-row:last-child { margin-bottom: 0; }
 
     .item-row.irregular {
       border-color: var(--danger);
@@ -178,64 +247,65 @@
     }
 
     .item-label {
-      font-size: 13.5px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 500;
       color: var(--text);
       margin-bottom: 8px;
-      line-height: 1.3;
+      line-height: 1.4;
     }
 
     .item-actions {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
-      gap: 6px;
+      gap: 8px;
     }
 
     .st-btn {
-      min-height: 38px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border-strong);
-      background: #fff;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
       color: var(--text-2);
-      font-size: 12.5px;
-      font-weight: 800;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 0 8px;
+      gap: 8px;
+      padding: 0 12px;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
     }
 
     .st-btn.ok-active {
-      background: var(--ok);
-      border-color: var(--ok);
-      color: #fff;
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
     }
 
     .st-btn.irr-active {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #fff;
+      background: #be123c;
+      border-color: #be123c;
+      color: #ffffff;
     }
 
     .st-btn.photo-done {
       background: var(--ok-soft);
       border-color: var(--ok);
-      color: var(--ok);
+      color: var(--ok-text);
     }
 
     .photo-box {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1.5px dashed var(--border-strong);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
     }
 
     .photo-box-title {
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 500;
       margin-bottom: 8px;
-      color: var(--info);
+      color: var(--info-text);
     }
 
     .photo-grid-4 {
@@ -251,12 +321,13 @@
       justify-content: center;
       gap: 4px;
       padding: 12px 8px;
-      border: 2px dashed var(--info);
-      border-radius: 12px;
+      border: 1px dashed var(--info);
+      border-radius: 8px;
       background: var(--info-soft);
       cursor: pointer;
       text-align: center;
       min-height: 92px;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
     }
 
     .photo-slot.optional {
@@ -279,32 +350,35 @@
       width: 100%;
       height: 76px;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: 6px;
     }
 
     .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 10.5px;
-      font-weight: 800;
-      background: #e2e8f0;
-      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
     }
 
     .badge.info {
-      background: #e0f2fe;
-      color: #0369a1;
+      background: var(--info-soft);
+      color: var(--info-text);
     }
 
     .badge.danger {
-      background: #ffe4e6;
-      color: #be123c;
+      background: var(--danger-soft);
+      color: var(--danger-text);
     }
 
     .badge.ok {
-      background: #d1fae5;
-      color: #047857;
+      background: var(--ok-soft);
+      color: var(--ok-text);
     }
 
     .bottom-bar {
@@ -312,8 +386,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
+      background: var(--header-bg);
       border-top: 1px solid var(--border);
       padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
       z-index: 40;
@@ -321,40 +394,41 @@
 
     .submit-btn {
       width: 100%;
-      max-width: 516px;
+      max-width: 528px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 50px;
-      border-radius: 14px;
+      min-height: 44px;
+      border-radius: 8px;
       border: 0;
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 800;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 14px;
+      font-weight: 500;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+      transition: background-color 150ms var(--ease), transform 140ms var(--ease);
     }
 
-    .submit-btn:disabled {
-      opacity: 0.6;
-    }
+    .submit-btn:hover { background: var(--accent-hover); }
+    .submit-btn:active { transform: scale(0.98); }
+    .submit-btn:disabled { opacity: 0.5; pointer-events: none; }
 
     .toast-msg {
       position: fixed;
-      top: 70px;
+      top: 68px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
       padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 700;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
       z-index: 100;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow-lg);
       max-width: 92vw;
       text-align: center;
       display: none;
@@ -365,23 +439,34 @@
 <body>
   <header class="top-header">
     <div>
-      <h1>📋 CHECKLIST DE VIAGEM — FROTA</h1>
-      <small>Preenchimento rápido 1 Toque • Saída / Chegada</small>
+      <h1>Checklist de viagem — Frota</h1>
+      <small>Saída e chegada</small>
     </div>
-    <span class="badge info" id="clock-lbl">Agora</span>
+    <span class="badge info mono" id="clock-lbl">Agora</span>
   </header>
 
   <div class="toast-msg" id="toast"></div>
 
   <main class="wrap" id="main-wrap">
-    <div class="card">Carregando dados da frota...</div>
+    <div class="card">Carregando dados da frota…</div>
   </main>
 
   <div class="bottom-bar" id="bottom-bar">
-    <button type="button" class="submit-btn" id="btn-submit">✅ Finalizar e Enviar Checklist</button>
+    <button type="button" class="submit-btn" id="btn-submit">Finalizar e enviar checklist</button>
   </div>
 
   <script>
+    const ICONS = {
+      check: '<path d="M20 6 9 17l-5-5"/>',
+      alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+      camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+      wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+    };
+    const ico = (name, size = 16) =>
+      `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">${ICONS[name] || ''}</svg>`;
+
+    const cleanCat = (s) => String(s || '').replace(/^[\d\uFE0F\u20E3\s]+/, '').trim();
+
     const params = new URLSearchParams(location.search);
     const initialPlate = (params.get('placa') || params.get('plate') || '').toUpperCase();
     const initialDriver = params.get('motorista') || params.get('driver') || '';
@@ -394,7 +479,8 @@
     function showToast(msg, isErr = false) {
       const t = document.getElementById('toast');
       t.textContent = msg;
-      t.style.background = isErr ? '#e11d48' : '#059669';
+      t.style.borderColor = isErr ? 'var(--danger)' : 'var(--ok)';
+      t.style.color = isErr ? 'var(--danger-text)' : 'var(--ok-text)';
       t.style.display = 'block';
       clearTimeout(t._tm);
       t._tm = setTimeout(() => { t.style.display = 'none'; }, 3800);
@@ -433,12 +519,12 @@
         <label class="photo-slot ${mandatory ? '' : 'optional'}" data-slot="${key}">
           <input type="file" accept="image/*" capture="environment" hidden data-slot-input="${key}" />
           <img data-slot-img="${key}" style="display:none" alt="${title}" />
-          <div data-slot-empty="${key}">
-            <div style="font-size:22px">📷</div>
-            <strong style="font-size:12px;display:block;margin:3px 0">${title}</strong>
-            <span class="badge ${mandatory ? 'info' : ''}" data-slot-badge="${key}">${mandatory ? 'OBRIGATÓRIA' : 'Opcional'}</span>
+          <div data-slot-empty="${key}" style="display:flex;flex-direction:column;align-items:center;gap:4px">
+            <span style="color:var(--text-3)">${ico('camera', 18)}</span>
+            <strong style="font-size:12px;font-weight:500">${title}</strong>
+            <span class="badge ${mandatory ? 'info' : ''}" data-slot-badge="${key}">${mandatory ? 'Obrigatória' : 'Opcional'}</span>
           </div>
-          <div data-slot-done="${key}" style="display:none;font-size:11px;font-weight:800;color:#047857">✅ Anexada (toque p/ trocar)</div>
+          <div data-slot-done="${key}" style="display:none;font-size:12px;font-weight:500;color:var(--ok-text);align-items:center;gap:4px">${ico('check', 14)} Anexada</div>
         </label>
       `;
     }
@@ -451,7 +537,7 @@
 
       const groups = new Map();
       for (const it of items) {
-        const cat = it.category || '1️⃣ Cabine & Painel';
+        const cat = it.category || 'Cabine & Painel';
         if (!groups.has(cat)) groups.set(cat, []);
         groups.get(cat).push(it);
       }
@@ -462,29 +548,29 @@
       wrap.innerHTML = `
         <section class="card">
           <div class="field">
-            <span>📍 Tipo do Checklist:</span>
+            <span>Tipo do checklist</span>
             <div class="type-grid">
-              <button type="button" class="type-btn active" data-type="saida">📤 (X) Saída</button>
-              <button type="button" class="type-btn" data-type="retorno">📥 ( ) Chegada</button>
+              <button type="button" class="type-btn active" data-type="saida">Saída</button>
+              <button type="button" class="type-btn" data-type="retorno">Chegada</button>
             </div>
           </div>
 
           <label class="field">
-            <span>🚛 Placa do Veículo *</span>
-            <select class="select" id="f-veh">
-              <option value="">Selecione a placa...</option>
+            <span>Placa do veículo *</span>
+            <select class="select mono" id="f-veh">
+              <option value="">Selecione a placa</option>
               ${vehicles.map(v => `<option value="${v.id}" data-km="${v.odometer_km || 0}" ${selVeh && selVeh.id === v.id ? 'selected' : ''}>${v.plate} — ${v.nickname || v.model || 'Caminhão'}</option>`).join('')}
             </select>
           </label>
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <label class="field" style="margin:0">
-              <span>👤 Motorista *</span>
-              <input class="input" id="f-driver" value="${initialDriver}" placeholder="Seu nome" />
+              <span>Motorista *</span>
+              <input class="input" id="f-driver" value="${initialDriver}" placeholder="Nome" />
             </label>
             <label class="field" style="margin:0">
-              <span>📏 Hodômetro (Km) *</span>
-              <input class="input" type="number" inputmode="numeric" id="f-km" value="${selVeh ? (selVeh.odometer_km || '') : ''}" placeholder="Ex: 158400" />
+              <span>Hodômetro (Km) *</span>
+              <input class="input mono" type="number" inputmode="numeric" id="f-km" value="${selVeh ? (selVeh.odometer_km || '') : ''}" placeholder="158400" />
             </label>
           </div>
         </section>
@@ -494,36 +580,37 @@
         const is1 = u.startsWith('1') || u.includes('CABINE');
         const is2 = u.startsWith('2') || u.includes('PNEUS');
         const is3 = u.startsWith('3') || u.includes('ILUMINA');
+        const displayCat = cleanCat(cat) || cat;
         return `
             <section class="card">
-              <div class="stage-title"><span>${cat.toUpperCase()}</span></div>
+              <div class="stage-title"><span>${displayCat}</span></div>
               ${list.map(it => `
                 <div class="item-row" data-item-row="${it.id}">
-                  <div class="item-label">• ${it.label}</div>
+                  <div class="item-label">${it.label}</div>
                   <div class="item-actions">
-                    <button type="button" class="st-btn ok-active" data-st="ok" data-id="${it.id}">✓ OK</button>
-                    <button type="button" class="st-btn" data-st="problema" data-id="${it.id}">⚠️ Irregular</button>
+                    <button type="button" class="st-btn ok-active" data-st="ok" data-id="${it.id}">${ico('check', 14)} OK</button>
+                    <button type="button" class="st-btn" data-st="problema" data-id="${it.id}">${ico('alert', 14)} Irregular</button>
                     <label class="st-btn" data-photo-lbl="${it.id}">
-                      📷 <span data-photo-txt="${it.id}">Foto</span>
+                      ${ico('camera', 14)} <span data-photo-txt="${it.id}">Foto</span>
                       <input type="file" accept="image/*" capture="environment" hidden data-item-file="${it.id}" />
                     </label>
                   </div>
-                  <input class="input" data-item-note="${it.id}" placeholder="Qual o defeito encontrado neste item?" style="display:none;margin-top:8px;min-height:40px;font-size:13.5px" />
+                  <input class="input" data-item-note="${it.id}" placeholder="Descreva o defeito encontrado" style="display:none;margin-top:8px;min-height:40px;font-size:13px" />
                 </div>
               `).join('')}
 
               <div class="photo-box">
                 ${is1 ? `
-                  <div class="photo-box-title">📸 Foto OBRIGATÓRIA: Painel com motor ligado (Km, combustível e alertas)</div>
+                  <div class="photo-box-title">Foto obrigatória: painel com motor ligado (Km, combustível e alertas)</div>
                   ${renderSlot('painel', 'Painel com motor ligado', true)}
                 ` : is2 ? `
-                  <div class="photo-box-title" style="color:#334155">📸 Foto — Pneus & Rodagem</div>
-                  ${renderSlot('pneus', 'Foto dos Pneus / Rodagem', false)}
+                  <div class="photo-box-title" style="color:var(--text-2)">Foto — Pneus e rodagem</div>
+                  ${renderSlot('pneus', 'Pneus e rodagem', false)}
                 ` : is3 ? `
-                  <div class="photo-box-title" style="color:#334155">📸 Foto: Apenas se houver lâmpada queimada ou quebra</div>
-                  ${renderSlot('iluminacao', 'Foto de Iluminação / Sinalização', false)}
+                  <div class="photo-box-title" style="color:var(--text-2)">Foto apenas se houver lâmpada queimada ou quebra</div>
+                  ${renderSlot('iluminacao', 'Iluminação e sinalização', false)}
                 ` : `
-                  <div class="photo-box-title">📸 Fotos OBRIGATÓRIAS (4 fotos gerais do caminhão):</div>
+                  <div class="photo-box-title">Fotos obrigatórias (4 ângulos do caminhão)</div>
                   <div class="photo-grid-4">
                     ${renderSlot('frente', '1. Frente', true)}
                     ${renderSlot('traseira', '2. Traseira', true)}
@@ -538,13 +625,12 @@
 
         <section class="card">
           <label class="field">
-            <span>⚠️ Observações / Avarias encontradas:</span>
-            <textarea id="f-notes" rows="3" placeholder="(Descreva aqui caso tenha marcado algum item Irregular)"></textarea>
+            <span>Observações e avarias encontradas</span>
+            <textarea id="f-notes" rows="3" placeholder="Descreva caso tenha marcado algum item irregular"></textarea>
           </label>
         </section>
       `;
 
-      // Eventos
       const vehSel = document.getElementById('f-veh');
       vehSel.onchange = () => {
         const opt = vehSel.selectedOptions[0];
@@ -555,9 +641,7 @@
         btn.onclick = () => {
           ckType = btn.dataset.type;
           document.querySelectorAll('[data-type]').forEach(b => {
-            const act = b.dataset.type === ckType;
-            b.classList.toggle('active', act);
-            b.textContent = b.dataset.type === 'saida' ? `📤 (${act ? 'X' : ' '}) Saída` : `📥 (${act ? 'X' : ' '}) Chegada`;
+            b.classList.toggle('active', b.dataset.type === ckType);
           });
         };
       });
@@ -570,14 +654,14 @@
         if (ps && pb && !stagePhotos.pneus) {
           ps.classList.toggle('danger', tireIrr);
           pb.className = 'badge ' + (tireIrr ? 'danger' : '');
-          pb.textContent = tireIrr ? 'OBRIGATÓRIA' : 'Opcional';
+          pb.textContent = tireIrr ? 'Obrigatória' : 'Opcional';
         }
         const ls = document.querySelector('[data-slot="iluminacao"]');
         const lb = document.querySelector('[data-slot-badge="iluminacao"]');
         if (ls && lb && !stagePhotos.iluminacao) {
           ls.classList.toggle('danger', lightIrr);
           lb.className = 'badge ' + (lightIrr ? 'danger' : '');
-          lb.textContent = lightIrr ? 'OBRIGATÓRIA' : 'Opcional';
+          lb.textContent = lightIrr ? 'Obrigatória' : 'Opcional';
         }
       };
 
@@ -607,8 +691,8 @@
           const dataUrl = await compressImg(f);
           itemPhotos.set(id, dataUrl);
           document.querySelector(`[data-photo-lbl="${id}"]`).classList.add('photo-done');
-          document.querySelector(`[data-photo-txt="${id}"]`).textContent = '✓ OK';
-          showToast('📸 Foto do item salva!');
+          document.querySelector(`[data-photo-txt="${id}"]`).textContent = 'OK';
+          showToast('Foto do item salva');
         };
       });
 
@@ -626,13 +710,13 @@
           img.src = dataUrl;
           img.style.display = 'block';
           document.querySelector(`[data-slot-empty="${slot}"]`).style.display = 'none';
-          document.querySelector(`[data-slot-done="${slot}"]`).style.display = 'block';
-          showToast('📸 Foto anexada!');
+          document.querySelector(`[data-slot-done="${slot}"]`).style.display = 'inline-flex';
+          showToast('Foto anexada');
         };
       });
 
       document.getElementById('btn-submit').onclick = async () => {
-        if (!vehSel.value) return showToast('Selecione a placa do veículo!', true);
+        if (!vehSel.value) return showToast('Selecione a placa do veículo', true);
         const generalNotes = document.getElementById('f-notes').value.trim();
         const driverName = document.getElementById('f-driver').value.trim() || 'Motorista';
         const km = document.getElementById('f-km').value;
@@ -646,7 +730,7 @@
 
         const btn = document.getElementById('btn-submit');
         btn.disabled = true;
-        btn.textContent = 'Enviando Checklist...';
+        btn.textContent = 'Enviando checklist…';
         try {
           const r = await fetch('/api/fleet/quick-checklist', {
             method: 'POST',
@@ -667,23 +751,23 @@
 
           document.getElementById('bottom-bar').style.display = 'none';
           wrap.innerHTML = `
-            <section class="card" style="text-align:center;padding:28px 18px">
-              <div style="font-size:48px;margin-bottom:10px">✅</div>
-              <h2 style="margin:0 0 8px;font-family:'Space Grotesk',sans-serif">Checklist Enviado com Sucesso!</h2>
-              <p style="color:#475569;font-size:14px;margin:0 0 16px">
-                Veículo <strong>${data.plate}</strong> (${ckType === 'saida' ? 'Saída' : 'Chegada'}) registrado no sistema da Frota.
+            <section class="card" style="text-align:center;padding:32px 20px">
+              <div style="width:48px;height:48px;border-radius:12px;margin:0 auto 12px;display:grid;place-items:center;background:var(--ok-soft);color:var(--ok-text)">${ico('check', 20)}</div>
+              <h2 style="margin:0 0 8px;font-size:20px;font-weight:500">Checklist enviado</h2>
+              <p style="color:var(--text-2);font-size:14px;margin:0 0 16px">
+                Veículo <strong class="mono">${data.plate}</strong> (${ckType === 'saida' ? 'Saída' : 'Chegada'}) registrado no sistema da frota.
               </p>
               ${data.wo ? `
-                <div style="background:#fff1f2;border:1.5px solid #e11d48;color:#be123c;padding:12px;border-radius:12px;font-weight:700;font-size:13.5px;margin-bottom:16px">
-                  🔧 OS DE FROTA #${data.wo.number} ABERTA AUTOMATICAMENTE COM AS FOTOS!
+                <div style="background:var(--danger-soft);border:1px solid var(--danger);color:var(--danger-text);padding:12px;border-radius:8px;font-weight:500;font-size:13px;margin-bottom:16px;display:inline-flex;align-items:center;gap:8px">
+                  ${ico('wrench', 16)} <span class="mono">OS ${data.wo.number}</span> aberta automaticamente com as fotos
                 </div>
               ` : ''}
-              <button type="button" class="type-btn active" style="width:100%" onclick="location.reload()">📋 Fazer Outro Checklist</button>
+              <button type="button" class="type-btn active" style="width:100%" onclick="location.reload()">Fazer outro checklist</button>
             </section>
           `;
         } catch (err) {
           btn.disabled = false;
-          btn.textContent = '✅ Finalizar e Enviar Checklist';
+          btn.textContent = 'Finalizar e enviar checklist';
           showToast(err.message, true);
         }
       };

@@ -108,8 +108,8 @@ function statusPill(st) {
 }
 
 function plateBadge(plate, nickname) {
-  return `<span style="display:inline-flex;align-items:center;gap:6px">
-    <span style="font-family:'Space Grotesk',monospace;font-weight:800;font-size:13px;letter-spacing:0.6px;padding:3px 8px;border-radius:6px;background:var(--surface-3);border:1.5px solid var(--border-strong);color:var(--text)">${esc(plate || '—')}</span>
+  return `<span class="plate-badge">
+    <span class="plate-code">${esc(plate || '—')}</span>
     ${nickname ? `<span class="muted small">${esc(nickname)}</span>` : ''}
   </span>`;
 }
@@ -180,7 +180,7 @@ export function fleetView(root, params = {}) {
         <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">
           <h1 style="margin:0">Gestão de Frota</h1>
           <span class="badge info">${esc(LEVEL_LABEL[access])}</span>
-          <a class="btn sm" href="#/indicadores/frota" style="margin-left:4px">📊 Indicadores da Frota</a>
+          <a class="btn sm" href="#/indicadores/frota" style="margin-left:4px">${icon('barChart', 16)} Indicadores da frota</a>
         </div>
         <p>Controle completo de caminhões, hodômetro, viagens, diesel, pneus, documentos e custo/km</p>
       </div>
@@ -273,9 +273,9 @@ export function fleetView(root, params = {}) {
       const drv = d.driver;
       body.innerHTML = `
         ${!drv ? `
-          <div class="card" style="border-color:var(--warn);margin-bottom:14px">
-            <strong>⚠️ Cadastro de Motorista Pendente</strong>
-            <p class="muted small" style="margin:6px 0 0">Seu usuário já tem permissão de Motorista, mas ainda não foi vinculado à ficha de CNH. Peça ao Gestor da Frota para completar seu cadastro na aba Equipe.</p>
+          <div class="card" style="border-color:var(--warn);margin-bottom:16px">
+            <strong style="display:inline-flex;align-items:center;gap:6px">${icon('alert', 16)} Cadastro de motorista pendente</strong>
+            <p class="muted small" style="margin:8px 0 0">Seu usuário já tem permissão de motorista, mas ainda não foi vinculado à ficha de CNH. Peça ao gestor da frota para completar seu cadastro na aba Equipe.</p>
           </div>
         ` : `
           <section class="card" style="margin-bottom:14px">
@@ -298,7 +298,7 @@ export function fleetView(root, params = {}) {
           <section class="card" style="border:1.5px solid var(--info);margin-bottom:14px">
             <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
               <div>
-                <span class="badge info">🚚 VIAGEM EM ANDAMENTO</span>
+                <span class="badge info"><span class="live-dot"></span>Viagem em andamento</span>
                 <h3 style="margin:6px 0 2px">${plateBadge(d.open_trip.plate, d.open_trip.nickname)}</h3>
                 <div class="small">${esc(d.open_trip.origin || 'Origem')} → <strong>${esc(d.open_trip.destination || 'Destino')}</strong></div>
                 <div class="muted xs" style="margin-top:4px">Saída: ${fmtDateTime(d.open_trip.start_at)} • Km inicial: ${numFmt(d.open_trip.start_km)} km ${d.open_trip.cargo ? `• Carga: ${esc(d.open_trip.cargo)}` : ''}</div>
@@ -322,10 +322,10 @@ export function fleetView(root, params = {}) {
 
         ${(d.open_orders || []).length ? `
           <div class="section-title">
-            <span>🔧 Ordens de Serviço Abertas da Frota (${d.open_orders.length})</span>
-            <a href="#/" class="muted xs" style="text-decoration:underline">Ver todas no Quadro de OS →</a>
+            <span>${icon('wrench', 16)} OS abertas da frota (${d.open_orders.length})</span>
+            <a href="#/" class="muted xs" style="text-decoration:underline">Ver no quadro de OS</a>
           </div>
-          <div class="cad-grid" style="margin-bottom:14px">
+          <div class="cad-grid" style="margin-bottom:16px">
             ${d.open_orders.map((wo) => `
               <div class="cad-card" style="${wo.machine_stopped ? 'border-color:var(--danger)' : ''}">
                 <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
@@ -334,8 +334,8 @@ export function fleetView(root, params = {}) {
                     <div class="xs muted" style="margin-top:4px">${esc([wo.brand, wo.model].filter(Boolean).join(' '))}</div>
                   </div>
                   <div class="row" style="gap:4px;flex-wrap:wrap;justify-content:flex-end">
-                    <span class="badge ${wo.machine_stopped ? 'danger' : 'info'}">OS #${esc(wo.number)}</span>
-                    ${wo.machine_stopped ? '<span class="badge danger">🛑 PARADO</span>' : ''}
+                    <span class="badge mono ${wo.machine_stopped ? 'danger' : 'info'}">OS ${esc(wo.number)}</span>
+                    ${wo.machine_stopped ? '<span class="badge danger"><span class="live-dot"></span>Parado</span>' : ''}
                   </div>
                 </div>
                 <div class="small" style="margin-top:6px">
@@ -419,8 +419,8 @@ export function fleetView(root, params = {}) {
 
       ${(d.open_orders || []).length ? `
         <div class="section-title">
-          <span>🔧 Ordens de Serviço Abertas da Frota (${d.open_orders.length})</span>
-          <a href="#/" class="muted xs" style="text-decoration:underline">Ver todas no Quadro de OS →</a>
+          <span>${icon('wrench', 16)} OS abertas da frota (${d.open_orders.length})</span>
+          <a href="#/" class="muted xs" style="text-decoration:underline">Ver no quadro de OS</a>
         </div>
         <div class="cad-grid" style="margin-bottom:16px">
           ${d.open_orders.map((wo) => `
@@ -431,11 +431,11 @@ export function fleetView(root, params = {}) {
                   <div class="xs muted" style="margin-top:4px">${esc([wo.brand, wo.model].filter(Boolean).join(' '))}</div>
                 </div>
                 <div class="row" style="gap:4px;flex-wrap:wrap;justify-content:flex-end">
-                  <span class="badge ${wo.machine_stopped ? 'danger' : 'info'}">OS #${esc(wo.number)}</span>
-                  ${wo.machine_stopped ? '<span class="badge danger">🛑 PARADO</span>' : ''}
+                  <span class="badge mono ${wo.machine_stopped ? 'danger' : 'info'}">OS ${esc(wo.number)}</span>
+                  ${wo.machine_stopped ? '<span class="badge danger"><span class="live-dot"></span>Parado</span>' : ''}
                 </div>
               </div>
-              <div class="small" style="margin-top:6px">
+              <div class="small" style="margin-top:8px">
                 <strong>${esc(wo.description || 'Sem descrição')}</strong>
                 <div class="muted xs" style="margin-top:4px">
                   Status: <strong>${esc(wo.status)}</strong> • Prioridade: <strong>${esc(wo.priority)}</strong>
@@ -445,7 +445,7 @@ export function fleetView(root, params = {}) {
               </div>
               <div class="cad-card-footer">
                 <span class="muted xs">${wo.responsible_name ? `Resp.: ${esc(wo.responsible_name)}` : 'Aguardando atendimento'}</span>
-                <a class="btn sm primary" href="#/os/${esc(wo.id)}" style="text-decoration:none">Abrir / Atender OS</a>
+                <a class="btn sm primary" href="#/os/${esc(wo.id)}">Abrir OS</a>
               </div>
             </div>
           `).join('')}
@@ -453,7 +453,7 @@ export function fleetView(root, params = {}) {
       ` : ''}
 
       ${(d.open_trips || []).length ? `
-        <div class="section-title"><span>🚚 Caminhões em Viagem Agora (${d.open_trips.length})</span></div>
+        <div class="section-title"><span>${icon('truck', 16)} Caminhões em viagem (${d.open_trips.length})</span></div>
         <div class="cad-grid" style="margin-bottom:16px">
           ${d.open_trips.map((t) => `
             <div class="cad-card">
@@ -476,8 +476,8 @@ export function fleetView(root, params = {}) {
       ` : ''}
 
       <div class="section-title">
-        <span>⚠️ Central de Alertas (Preventivas por Km, Documentos e CNH)</span>
-        <span class="muted xs">${alerts.length} alerta(s) ativo(s)</span>
+        <span>${icon('alert', 16)} Central de alertas</span>
+        <span class="muted xs mono">${alerts.length} ativo(s)</span>
       </div>
       <section class="card" style="margin-bottom:16px">
         ${alerts.length ? `
@@ -562,20 +562,20 @@ export function fleetView(root, params = {}) {
             <div class="cad-card-header" style="justify-content:space-between">
               <div>
                 ${plateBadge(v.plate, v.nickname)}
-                <div style="margin-top:6px;font-weight:700;font-size:15px">${esc([v.brand, v.model].filter(Boolean).join(' ') || VEH_TYPE_LABEL[v.type] || 'Veículo')}</div>
+                <div style="margin-top:8px;font-weight:500;font-size:15px">${esc([v.brand, v.model].filter(Boolean).join(' ') || VEH_TYPE_LABEL[v.type] || 'Veículo')}</div>
                 <div class="muted xs">${esc(VEH_TYPE_LABEL[v.type] || v.type)} ${v.year_model ? `• Ano ${v.year_manufacture || v.year_model}/${v.year_model}` : ''} • ${esc(FUEL_LABEL[v.fuel_type] || v.fuel_type)}</div>
               </div>
               <div style="text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end">
                 ${statusPill(v.status)}
-                ${v.in_trip ? '<span class="badge info">🚚 Em viagem</span>' : ''}
+                ${v.in_trip ? `<span class="badge info">${icon('truck', 12)} Em viagem</span>` : ''}
               </div>
             </div>
 
             <div class="cad-card-body">
-              <div class="row" style="justify-content:space-between;background:var(--surface-2);padding:8px 12px;border-radius:10px;border:1px solid var(--border)">
+              <div class="row" style="justify-content:space-between;background:var(--surface-2);padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--border)">
                 <div>
-                  <div class="muted xs">Hodômetro Atual</div>
-                  <strong style="font-size:16px;font-family:'Space Grotesk',sans-serif">${numFmt(v.odometer_km)} km</strong>
+                  <div class="muted xs">Hodômetro atual</div>
+                  <strong class="mono" style="font-size:16px;font-weight:500">${numFmt(v.odometer_km)} km</strong>
                 </div>
                 <div style="text-align:right">
                   <div class="muted xs">Eixos / Tanque</div>
@@ -793,7 +793,7 @@ export function fleetView(root, params = {}) {
   // 5. CHECKLIST DE VIAGEM — FROTA (SAÍDA / CHEGADA + FOTOS)
   // ==========================================================================
   async function renderChecklists(body, topActions) {
-    topActions.innerHTML = `<button class="btn primary" id="btn-new-ck">${icon('check', 16)} 📋 Novo Checklist</button>`;
+    topActions.innerHTML = `<button class="btn primary" id="btn-new-ck">${icon('clipboard', 16)} Novo checklist</button>`;
     $('#btn-new-ck', topActions).onclick = () => openNewChecklistModal(() => renderCurrentTab());
 
     const res = await api('/api/fleet/checklists?limit=60');
@@ -801,15 +801,15 @@ export function fleetView(root, params = {}) {
     const rows = res.checklists || [];
 
     body.innerHTML = `
-      <div class="card" style="margin-bottom:14px;background:var(--surface-2);border-left:4px solid var(--info);padding:14px">
-        <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="margin-bottom:16px;background:var(--surface-2);border-left:2px solid var(--info);padding:16px">
+        <div style="display:flex;flex-direction:column;gap:12px">
           <div>
-            <strong style="font-size:15px;display:block">📋 Checklist de Viagem — Frota (Saída / Chegada)</strong>
-            <div class="muted xs" style="margin-top:3px">Preencha em 1 toque pelo celular abaixo ou envie a palavra <strong>Chek</strong> no WhatsApp da Frota para receber o link direto.</div>
+            <strong style="font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:8px">${icon('clipboard', 16)} Checklist de viagem — Frota</strong>
+            <div class="muted xs" style="margin-top:4px">Preencha pelo celular abaixo ou envie a palavra <strong>Chek</strong> no WhatsApp da Frota para receber o link direto</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn primary" id="btn-new-ck-banner" style="flex:1;min-width:210px">${icon('camera', 16)} Iniciar Checklist Aqui</button>
-            <a class="btn" href="/checklist-frota.html?motorista=${encodeURIComponent(state.user?.name || 'Motorista')}" target="_blank" style="flex:1;min-width:210px;text-align:center;justify-content:center">🔗 Abrir Tela Rápida 1-Toque (Sem Login)</a>
+            <button class="btn primary" id="btn-new-ck-banner" style="flex:1;min-width:210px">${icon('camera', 16)} Iniciar checklist aqui</button>
+            <a class="btn" href="/checklist-frota.html?motorista=${encodeURIComponent(state.user?.name || 'Motorista')}" target="_blank" style="flex:1;min-width:210px;text-align:center;justify-content:center">${icon('link', 16)} Abrir tela 1-toque (sem login)</a>
           </div>
         </div>
       </div>
@@ -818,31 +818,31 @@ export function fleetView(root, params = {}) {
           ${rows.map((c) => `
             <article class="ck-hist-card ${c.has_issues ? 'has-issues' : 'all-ok'}">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                   ${plateBadge(c.plate, c.nickname)}
-                  <span class="badge ${c.type === 'saida' ? 'info' : ''}">${c.type === 'saida' ? '📤 Saída' : '📥 Chegada'}</span>
+                  <span class="badge ${c.type === 'saida' ? 'info' : ''}">${c.type === 'saida' ? 'Saída' : 'Chegada'}</span>
                 </div>
                 ${c.has_issues
-                  ? `<span class="badge ${c.critical_issues ? 'danger' : 'warn'}">${c.critical_issues ? `⚠️ ${c.critical_issues} Irregular(es)` : 'Com observação'}</span>`
-                  : '<span class="badge ok">✅ 100% OK</span>'}
+                  ? `<span class="badge ${c.critical_issues ? 'danger' : 'warn'}">${c.critical_issues ? `${icon('alert', 12)} ${c.critical_issues} irregular(es)` : 'Com observação'}</span>`
+                  : `<span class="badge ok">${icon('check', 12)} OK</span>`}
               </div>
 
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px;color:var(--text-2);background:var(--surface-2);padding:8px 10px;border-radius:10px">
-                <div>👤 <strong>${esc(c.driver_name || '—')}</strong></div>
-                <div>📅 ${fmtDateTime(c.created_at)}</div>
-                <div>📏 ${c.km != null ? `<strong>${numFmt(c.km)} km</strong>` : '—'}</div>
-                <div>📸 <strong>${c.photo_count || 0} foto(s)</strong></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:var(--text-2);background:var(--surface-2);padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--border)">
+                <div style="display:inline-flex;align-items:center;gap:6px">${icon('user', 14)} <strong>${esc(c.driver_name || '—')}</strong></div>
+                <div class="mono" style="display:inline-flex;align-items:center;gap:6px">${icon('calendar', 14)} ${fmtDateTime(c.created_at)}</div>
+                <div class="mono" style="display:inline-flex;align-items:center;gap:6px">${icon('ruler', 14)} ${c.km != null ? `<strong>${numFmt(c.km)} km</strong>` : '—'}</div>
+                <div class="mono" style="display:inline-flex;align-items:center;gap:6px">${icon('camera', 14)} <strong>${c.photo_count || 0} foto(s)</strong></div>
               </div>
 
               <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
-                ${c.wo_id ? `<a class="btn sm danger" href="#/os/${esc(c.wo_id)}" style="flex:1">🔧 Abrir OS</a>` : ''}
-                <button class="btn sm primary" data-view-ck="${esc(c.id)}" style="flex:1">👁️ Ver Fotos & Itens</button>
+                ${c.wo_id ? `<a class="btn sm danger" href="#/os/${esc(c.wo_id)}" style="flex:1">${icon('wrench', 14)} Abrir OS</a>` : ''}
+                <button class="btn sm primary" data-view-ck="${esc(c.id)}" style="flex:1">${icon('eye', 14)} Ver fotos e itens</button>
                 ${access === 'gestor' ? `<button class="btn sm danger" data-del-ck="${esc(c.id)}" data-plate="${esc(c.plate)}" title="Excluir checklist">${icon('trash', 14)}</button>` : ''}
               </div>
             </article>
           `).join('')}
         </div>
-      ` : '<div class="empty"><strong>Nenhum checklist realizado</strong><p class="muted small" style="margin-top:6px">Toque em "Iniciar Preenchimento do Checklist" acima para registrar a saída ou chegada do caminhão.</p></div>'}
+      ` : '<div class="empty"><strong>Nenhum checklist realizado</strong><p class="muted small" style="margin-top:8px">Toque em Iniciar checklist acima para registrar a saída ou chegada</p></div>'}
     `;
 
     $('#btn-new-ck-banner', body)?.addEventListener('click', () => openNewChecklistModal(() => renderCurrentTab()));
@@ -943,7 +943,7 @@ export function fleetView(root, params = {}) {
       b.onclick = async () => {
         try {
           const r = await api(`/api/fleet/plans/${b.dataset.planOs}/open-os`, { method: 'POST' });
-          toast(`OS #${r.wo.number} gerada com sucesso!`);
+          toast(`OS ${r.wo.number} gerada`);
         } catch (e) { toast(e.message, 'err'); }
       };
     });
@@ -977,8 +977,8 @@ export function fleetView(root, params = {}) {
             <div class="cad-card">
               <div class="row" style="justify-content:space-between;align-items:flex-start">
                 <div>
-                  <span class="badge" style="font-family:monospace;font-weight:700">🔥 Fogo: ${esc(t.serial || 'S/N')}</span>
-                  <div style="margin-top:6px;font-weight:700">${esc([t.brand, t.model].filter(Boolean).join(' ') || 'Pneu')} ${t.size ? `<span class="muted small">(${esc(t.size)})</span>` : ''}</div>
+                  <span class="tag-pill">Fogo: ${esc(t.serial || 'S/N')}</span>
+                  <div style="margin-top:8px;font-weight:500">${esc([t.brand, t.model].filter(Boolean).join(' ') || 'Pneu')} ${t.size ? `<span class="muted small">(${esc(t.size)})</span>` : ''}</div>
                 </div>
                 ${statusPill(t.status)}
               </div>
@@ -1032,9 +1032,9 @@ export function fleetView(root, params = {}) {
   async function renderDocsAndFines(body, topActions) {
     if (access === 'gestor') {
       topActions.innerHTML = `
-        <button class="btn" id="btn-doc-alerts">🔔 Alertas WhatsApp</button>
-        <button class="btn" id="btn-new-doc">${icon('doc', 16)} + Documento</button>
-        <button class="btn primary" id="btn-new-fine">${icon('alert', 16)} + Multa</button>
+        <button class="btn" id="btn-doc-alerts">${icon('bell', 16)} Alertas WhatsApp</button>
+        <button class="btn" id="btn-new-doc">${icon('doc', 16)} Documento</button>
+        <button class="btn primary" id="btn-new-fine">${icon('alert', 16)} Multa</button>
       `;
       $('#btn-doc-alerts', topActions).onclick = () => openDocAlertsConfigModal(() => renderCurrentTab());
       $('#btn-new-doc', topActions).onclick = () => openDocModal(() => renderCurrentTab());
@@ -1050,8 +1050,8 @@ export function fleetView(root, params = {}) {
     const fines = finesRes.fines || [];
 
     body.innerHTML = `
-      <div class="section-title"><span>📄 Documentos e Licenças (CRLV, ANTT, Tacógrafo, Seguro, Toxicológico)</span></div>
-      <section class="card" style="margin-bottom:18px">
+      <div class="section-title"><span>${icon('doc', 16)} Documentos e licenças</span></div>
+      <section class="card" style="margin-bottom:16px">
         ${docs.length ? `
           <div class="table-wrap">
             <table class="data">
@@ -1062,11 +1062,11 @@ export function fleetView(root, params = {}) {
                     <td>${statusPill(d.status?.state)}</td>
                     <td><strong>${esc(d.owner_label || '—')}</strong> <span class="muted xs">(${d.entity_type === 'vehicle' ? 'Veículo' : 'Motorista'})</span></td>
                     <td>${esc(d.doc_type)}</td>
-                    <td class="small">${esc(d.number || '—')}</td>
-                    <td><strong>${fmtDate(d.expiry_date)}</strong> ${d.status?.days != null ? `<span class="muted xs">(${d.status.days < 0 ? `vencido há ${Math.abs(d.status.days)}d` : `${d.status.days}d`})</span>` : ''}</td>
+                    <td class="small mono">${esc(d.number || '—')}</td>
+                    <td class="mono"><strong>${fmtDate(d.expiry_date)}</strong> ${d.status?.days != null ? `<span class="muted xs">(${d.status.days < 0 ? `vencido há ${Math.abs(d.status.days)}d` : `${d.status.days}d`})</span>` : ''}</td>
                     <td>
                       ${d.file_url
-                        ? `<a class="btn sm" href="${esc(d.file_url)}" target="_blank" rel="noopener">📎 Abrir</a>`
+                        ? `<a class="btn sm" href="${esc(d.file_url)}" target="_blank" rel="noopener">${icon('paperclip', 14)} Abrir</a>`
                         : '<span class="muted xs">Sem anexo</span>'}
                     </td>
                     ${access === 'gestor' ? `
@@ -1085,7 +1085,7 @@ export function fleetView(root, params = {}) {
         ` : '<div class="muted small">Nenhum documento cadastrado.</div>'}
       </section>
 
-      <div class="section-title"><span>🚨 Multas de Trânsito (Identificação Automática do Motorista pela Viagem)</span></div>
+      <div class="section-title"><span>${icon('alert', 16)} Multas de trânsito</span><span class="muted xs">Identificação automática por viagem</span></div>
       <section class="card">
         ${fines.length ? `
           <div class="table-wrap">
@@ -1179,7 +1179,7 @@ export function fleetView(root, params = {}) {
 
     body.innerHTML = `
       <div class="section-title">
-        <span>💰 Custo por Km e Desempenho Financeiro (${fmtDate(rep.from)} a ${fmtDate(rep.to)})</span>
+        <span>${icon('dollar', 16)} Custo por km e desempenho (${fmtDate(rep.from)} a ${fmtDate(rep.to)})</span>
       </div>
       <div class="kpis" style="margin-bottom:14px">
         <div class="kpi">
@@ -1238,7 +1238,7 @@ export function fleetView(root, params = {}) {
       </section>
 
       <div class="section-title">
-        <span>🪪 Cadastro de Motoristas e CNH (${cache.drivers.length})</span>
+        <span>${icon('user', 16)} Cadastro de motoristas e CNH (${cache.drivers.length})</span>
       </div>
       <section class="card" style="margin-bottom:18px">
         ${cache.drivers.length ? `
@@ -1263,8 +1263,8 @@ export function fleetView(root, params = {}) {
       </section>
 
       <div class="section-title">
-        <span>🔐 Permissões de Acesso ao Módulo de Frota por Usuário</span>
-        <span class="muted xs">Defina quem é Motorista, Mecânico ou Gestor da Frota</span>
+        <span>${icon('lock', 16)} Permissões de acesso à frota</span>
+        <span class="muted xs">Defina quem é motorista, mecânico ou gestor</span>
       </div>
       <section class="card">
         <div class="table-wrap">
@@ -1317,7 +1317,7 @@ export function fleetView(root, params = {}) {
         const fleet_role = sel.value || null;
         try {
           const r = await api(`/api/fleet/team/${userId}`, { method: 'PUT', body: { fleet_role } });
-          toast(r.needs_cnh ? 'Permissão de Motorista ativada! Preencha os dados da CNH acima.' : 'Permissão da frota atualizada!');
+          toast(r.needs_cnh ? 'Permissão de motorista ativada; preencha os dados da CNH' : 'Permissão da frota atualizada');
           renderCurrentTab();
         } catch (e) {
           toast(e.message, 'err');
@@ -1335,7 +1335,7 @@ export function fleetView(root, params = {}) {
     sheet(`
       <h2>${isEdit ? `Editar ${esc(veh.plate)}` : 'Novo Caminhão / Veículo'}</h2>
       <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px">
-        <label class="field"><span>Placa *</span><input class="input" id="fv-plate" value="${esc(veh?.plate || '')}" placeholder="ABC1D23" style="text-transform:uppercase" /></label>
+        <label class="field"><span>Placa *</span><input class="input mono" id="fv-plate" value="${esc(veh?.plate || '')}" placeholder="ABC1D23" /></label>
         <label class="field"><span>Apelido / Frota</span><input class="input" id="fv-nick" value="${esc(veh?.nickname || '')}" placeholder="Ex.: Caminhão 01" /></label>
         <label class="field"><span>Tipo *</span>
           <select class="select" id="fv-type">
@@ -1381,7 +1381,7 @@ export function fleetView(root, params = {}) {
           try {
             if (isEdit) await api(`/api/fleet/vehicles/${veh.id}`, { method: 'PUT', body: payload });
             else await api('/api/fleet/vehicles', { method: 'POST', body: payload });
-            toast(isEdit ? 'Veículo atualizado' : 'Caminhão cadastrado e integrado às OS!');
+            toast(isEdit ? 'Veículo atualizado' : 'Caminhão cadastrado');
             m.close();
             onSaved?.();
           } catch (e) { toast(e.message, 'err'); }
@@ -1408,7 +1408,7 @@ export function fleetView(root, params = {}) {
               method: 'POST',
               body: { km: Number($('#od-km', el).value), note: $('#od-note', el).value.trim() },
             });
-            toast('Hodômetro atualizado!');
+            toast('Hodômetro atualizado');
             m.close();
             onSaved?.();
           } catch (e) { toast(e.message, 'err'); }
@@ -1431,9 +1431,9 @@ export function fleetView(root, params = {}) {
           ${statusPill(v.status)}
         </div>
 
-        <div class="row" style="gap:6px;flex-wrap:wrap;margin:12px 0">
-          <button class="btn sm" id="vd-status-toggle">${v.status === 'manutencao' ? '✅ Liberar p/ Ativo' : '🔧 Colocar em Manutenção'}</button>
-          ${v.machine_id ? `<a class="btn sm" href="#/nova?machine=${esc(v.machine_id)}" data-close>➕ Abrir OS p/ este Caminhão</a>` : ''}
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin:12px 0">
+          <button class="btn sm" id="vd-status-toggle">${v.status === 'manutencao' ? `${icon('check', 14)} Liberar para ativo` : `${icon('wrench', 14)} Colocar em manutenção`}</button>
+          ${v.machine_id ? `<a class="btn sm" href="#/nova?machine=${esc(v.machine_id)}" data-close>${icon('plus', 14)} Abrir OS para este veículo</a>` : ''}
         </div>
 
         ${d.stats?.total != null ? `
@@ -1477,7 +1477,7 @@ export function fleetView(root, params = {}) {
   function openStartTripModal(onSaved) {
     const activeVehs = cache.vehicles.filter((v) => v.status === 'ativo');
     sheet(`
-      <h2>🚚 Iniciar Nova Viagem</h2>
+      <h2>${icon('route', 18)} Iniciar nova viagem</h2>
       <label class="field"><span>Caminhão / Veículo *</span>
         <select class="select" id="tr-veh">
           <option value="">Selecione...</option>
@@ -1523,7 +1523,7 @@ export function fleetView(root, params = {}) {
             };
             if (access !== 'motorista') payload.driver_id = $('#tr-drv', el).value;
             const r = await api('/api/fleet/trips/start', { method: 'POST', body: payload });
-            toast('Viagem iniciada!');
+            toast('Viagem iniciada');
             if (r.warnings?.length) toast(r.warnings[0], 'warn', 5000);
             m.close();
             onSaved?.();
@@ -1535,7 +1535,7 @@ export function fleetView(root, params = {}) {
 
   function openEndTripModal(trip, onSaved) {
     sheet(`
-      <h2>🏁 Encerrar Viagem — ${esc(trip.plate)}</h2>
+      <h2>Encerrar viagem — ${esc(trip.plate)}</h2>
       <p class="muted small">${esc(trip.origin || '')} → <strong>${esc(trip.destination || '')}</strong> • Km de saída: <strong>${numFmt(trip.start_km)} km</strong></p>
       <div class="form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <label class="field"><span>Km Final de Chegada *</span><input class="input" type="number" id="et-km" value="${Math.round(trip.start_km || 0)}" autofocus /></label>
@@ -1560,7 +1560,7 @@ export function fleetView(root, params = {}) {
                 expenses,
               },
             });
-            toast('Viagem encerrada e hodômetro atualizado!');
+            toast('Viagem encerrada e hodômetro atualizado');
             m.close();
             onSaved?.();
           } catch (e) { toast(e.message, 'err'); }
@@ -1571,7 +1571,7 @@ export function fleetView(root, params = {}) {
 
   function openFuelModal(defaultVehId = null, onSaved) {
     sheet(`
-      <h2>⛽ Registrar Abastecimento</h2>
+      <h2>${icon('fuel', 18)} Registrar abastecimento</h2>
       <label class="field"><span>Caminhão / Veículo *</span>
         <select class="select" id="fl-veh">
           <option value="">Selecione...</option>
@@ -1627,7 +1627,7 @@ export function fleetView(root, params = {}) {
             if (access !== 'motorista' && $('#fl-drv', el)?.value) payload.driver_id = $('#fl-drv', el).value;
             const r = await api('/api/fleet/fuel', { method: 'POST', body: payload });
             const cons = r.fuel?.consumption_km_l;
-            toast(cons ? `Abastecimento salvo! Média: ${numFmt(cons, 2)} km/L` : 'Abastecimento registrado!');
+            toast(cons ? `Abastecimento salvo (${numFmt(cons, 2)} km/L)` : 'Abastecimento registrado');
             if (r.warnings?.length) toast(r.warnings[0], 'warn', 5000);
             m.close();
             onSaved?.();
@@ -1643,10 +1643,12 @@ export function fleetView(root, params = {}) {
     const driverName = state.user?.name || 'Motorista';
     const nowFormatted = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+    const cleanCat = (s) => String(s || '').replace(/^[\d\uFE0F\u20E3\s]+/, '').trim();
+
     // Agrupa os itens nas 4 etapas do Checklist de Viagem
     const groups = new Map();
     for (const it of items) {
-      const cat = it.category || '1️⃣ Cabine & Painel';
+      const cat = it.category || 'Cabine & Painel';
       if (!groups.has(cat)) groups.set(cat, []);
       groups.get(cat).push(it);
     }
@@ -1654,67 +1656,67 @@ export function fleetView(root, params = {}) {
     const stageMeta = (cat) => {
       const c = String(cat).toUpperCase();
       if (c.includes('CABINE') || c.includes('PAINEL') || c.startsWith('1')) {
-        return { key: 'painel', mandatory: true, label: '📸 Foto OBRIGATÓRIA: Painel com motor ligado (Km, combustível e alertas).' };
+        return { key: 'painel', mandatory: true, label: 'Foto obrigatória: painel com motor ligado (Km, combustível e alertas)' };
       }
       if (c.includes('PNEUS') || c.startsWith('2')) {
-        return { key: 'pneus', mandatory: false, label: '📸 Foto — Pneus & Rodagem:' };
+        return { key: 'pneus', mandatory: false, label: 'Foto — Pneus e rodagem' };
       }
       if (c.includes('ILUMINA') || c.startsWith('3')) {
-        return { key: 'iluminacao', mandatory: false, label: '📸 Foto: Apenas se houver lâmpada queimada ou quebra.' };
+        return { key: 'iluminacao', mandatory: false, label: 'Foto apenas se houver lâmpada queimada ou quebra' };
       }
-      return { key: 'funilaria', mandatory: true, isFourSides: true, label: '📸 Fotos OBRIGATÓRIAS (4 fotos gerais do caminhão):' };
+      return { key: 'funilaria', mandatory: true, isFourSides: true, label: 'Fotos obrigatórias (4 ângulos do caminhão)' };
     };
 
     const renderPhotoSlot = (slotKey, title, isMandatory = false) => `
       <label class="ck-photo-slot ${isMandatory ? 'mandatory' : ''}" data-slot="${esc(slotKey)}">
         <input type="file" accept="image/*" capture="environment" hidden data-slot-input="${esc(slotKey)}" />
-        <div data-slot-preview="${esc(slotKey)}" style="display:none;width:100%;height:78px;border-radius:8px;overflow:hidden;background:#000">
+        <div data-slot-preview="${esc(slotKey)}" style="display:none;width:100%;height:78px;border-radius:8px;overflow:hidden;background:#0f0f10">
           <img src="" alt="${esc(title)}" style="width:100%;height:100%;object-fit:cover;display:block" />
         </div>
         <div data-slot-empty="${esc(slotKey)}" style="display:flex;flex-direction:column;align-items:center;gap:4px">
-          <span style="font-size:20px;line-height:1">📷</span>
+          <span class="muted">${icon('camera', 18)}</span>
           <strong>${esc(title)}</strong>
-          <span class="badge ${isMandatory ? 'info' : ''} xs" data-slot-badge="${esc(slotKey)}">${isMandatory ? 'OBRIGATÓRIA' : 'Opcional'}</span>
+          <span class="badge ${isMandatory ? 'info' : ''} xs" data-slot-badge="${esc(slotKey)}">${isMandatory ? 'Obrigatória' : 'Opcional'}</span>
         </div>
-        <div data-slot-done="${esc(slotKey)}" class="hidden" style="font-size:11px;font-weight:700;color:var(--ok-text)">✅ Foto anexada (trocar)</div>
+        <div data-slot-done="${esc(slotKey)}" class="hidden" style="font-size:12px;font-weight:500;color:var(--ok-text);display:inline-flex;align-items:center;gap:4px">${icon('check', 14)} Foto anexada</div>
       </label>
     `;
 
     sheet(`
       <div class="ck-top-bar">
         <div>
-          <h2>📋 CHECKLIST DE VIAGEM — FROTA</h2>
-          <div class="muted xs">(Preenchimento rápido: Saída / Chegada)</div>
+          <h2>Checklist de viagem — Frota</h2>
+          <div class="muted xs">Saída e chegada</div>
         </div>
-        <button type="button" class="icon-btn" data-close aria-label="Fechar">${icon('x', 18)}</button>
+        <button type="button" class="icon-btn" data-close aria-label="Fechar">${icon('x', 16)}</button>
       </div>
 
       <div class="ck-header-card">
         <div class="ck-meta-strip">
-          <span>👤 Motorista: <strong>${esc(driverName)}</strong></span>
-          <span>📅 <strong>${esc(nowFormatted)}</strong></span>
+          <span style="display:inline-flex;align-items:center;gap:6px">${icon('user', 14)} Motorista: <strong>${esc(driverName)}</strong></span>
+          <span class="mono" style="display:inline-flex;align-items:center;gap:6px">${icon('calendar', 14)} <strong>${esc(nowFormatted)}</strong></span>
         </div>
 
         <div>
-          <span class="xs muted" style="display:block;margin-bottom:5px;font-weight:700">📍 Tipo:</span>
+          <span class="xs muted" style="display:block;margin-bottom:4px;font-weight:500">Tipo de viagem</span>
           <input type="hidden" id="ck-type" value="saida" />
           <div class="ck-type-switch">
-            <button type="button" class="btn primary" data-ck-type-btn="saida">📤 (X) Saída</button>
-            <button type="button" class="btn" data-ck-type-btn="retorno">📥 ( ) Chegada</button>
+            <button type="button" class="btn primary" data-ck-type-btn="saida">Saída</button>
+            <button type="button" class="btn" data-ck-type-btn="retorno">Chegada</button>
           </div>
         </div>
 
         <div class="ck-header-fields">
           <label class="field" style="margin:0;min-width:0">
-            <span>🚛 Placa do Veículo *</span>
-            <select class="select" id="ck-veh" style="font-weight:700">
-              <option value="">Selecione a placa...</option>
+            <span>Placa do veículo *</span>
+            <select class="select mono" id="ck-veh">
+              <option value="">Selecione a placa</option>
               ${cache.vehicles.map((v) => `<option value="${esc(v.id)}" data-km="${v.odometer_km || 0}">${esc(v.plate)} — ${esc(v.nickname || v.model || 'Veículo')}</option>`).join('')}
             </select>
           </label>
           <label class="field" style="margin:0;min-width:0">
-            <span>📏 Hodômetro Atual (Km) *</span>
-            <input class="input" type="number" inputmode="numeric" id="ck-km" placeholder="Ex: 158400" style="font-weight:700" />
+            <span>Hodômetro atual (Km) *</span>
+            <input class="input mono" type="number" inputmode="numeric" id="ck-km" placeholder="Ex: 158400" />
           </label>
         </div>
       </div>
@@ -1722,29 +1724,30 @@ export function fleetView(root, params = {}) {
       <div class="ck-stages-stack">
         ${Array.from(groups.entries()).map(([cat, list]) => {
           const meta = stageMeta(cat);
+          const displayCat = cleanCat(cat) || cat;
           return `
             <section class="ck-stage-card">
               <div class="ck-stage-title">
-                <span>${esc(cat.toUpperCase())}</span>
+                <span>${esc(displayCat)}</span>
               </div>
 
               <div class="ck-items-list">
                 ${list.map((it) => `
                   <div class="ck-row" data-item-id="${esc(it.id)}" data-item-cat="${esc(cat)}">
-                    <div class="ck-row-label">• ${esc(it.label)}</div>
+                    <div class="ck-row-label">${esc(it.label)}</div>
                     <div class="ck-row-actions">
-                      <button type="button" class="btn sm success" data-ck-st="ok">✓ OK</button>
-                      <button type="button" class="btn sm" data-ck-st="problema">⚠️ Irregular</button>
+                      <button type="button" class="btn sm success" data-ck-st="ok">${icon('check', 14)} OK</button>
+                      <button type="button" class="btn sm" data-ck-st="problema">${icon('alert', 14)} Irregular</button>
                       <label class="btn sm ck-photo-btn" data-item-photo-lbl="${esc(it.id)}" title="Tirar foto deste item">
-                        📷 <span data-item-photo-badge="${esc(it.id)}">Foto</span>
+                        ${icon('camera', 14)} <span data-item-photo-badge="${esc(it.id)}">Foto</span>
                         <input type="file" accept="image/*" capture="environment" hidden data-item-photo-input="${esc(it.id)}" />
                       </label>
                     </div>
-                    <div data-item-photo-preview="${esc(it.id)}" class="hidden" style="margin-top:8px;display:none;align-items:center;gap:8px;padding-top:6px;border-top:1px dashed var(--border)">
+                    <div data-item-photo-preview="${esc(it.id)}" class="hidden" style="margin-top:8px;display:none;align-items:center;gap:8px;padding-top:8px;border-top:1px dashed var(--border)">
                       <img src="" alt="Foto do item" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0" />
-                      <span class="xs" style="color:var(--ok-text);font-weight:700">📸 Foto do item salva</span>
+                      <span class="xs" style="color:var(--ok-text);font-weight:500;display:inline-flex;align-items:center;gap:4px">${icon('check', 14)} Foto do item salva</span>
                     </div>
-                    <input class="input hidden" data-ck-note placeholder="Qual o defeito encontrado neste item?" style="margin-top:8px;min-height:40px;font-size:13.5px" />
+                    <input class="input hidden" data-ck-note placeholder="Descreva o defeito encontrado" style="margin-top:8px;min-height:40px;font-size:13px" />
                   </div>
                 `).join('')}
               </div>
@@ -1760,7 +1763,7 @@ export function fleetView(root, params = {}) {
                     ${renderPhotoSlot('lateral_direita', '3. Lat. Direita', true)}
                     ${renderPhotoSlot('lateral_esquerda', '4. Lat. Esquerda', true)}
                   </div>
-                ` : renderPhotoSlot(meta.key, meta.mandatory ? 'Foto do Painel Ligado' : `Foto de ${cat}`, meta.mandatory)}
+                ` : renderPhotoSlot(meta.key, meta.mandatory ? 'Foto do painel ligado' : `Foto de ${displayCat}`, meta.mandatory)}
               </div>
             </section>
           `;
@@ -1768,15 +1771,15 @@ export function fleetView(root, params = {}) {
 
         <section class="ck-stage-card">
           <label class="field" style="margin:0">
-            <span style="font-weight:800;font-size:13.5px;color:var(--text)">⚠️ Observações / Avarias encontradas:</span>
-            <textarea class="input" id="ck-general-notes" rows="3" placeholder="(Descreva aqui caso tenha marcado algum item Irregular)" style="margin-top:6px"></textarea>
+            <span style="font-weight:500;font-size:13px;color:var(--text)">Observações e avarias encontradas</span>
+            <textarea class="input" id="ck-general-notes" rows="3" placeholder="Descreva caso tenha marcado algum item irregular" style="margin-top:8px"></textarea>
           </label>
         </section>
       </div>
 
-      <div class="sheet-actions" style="margin-top:14px">
+      <div class="sheet-actions" style="margin-top:16px">
         <button class="btn" data-close>Cancelar</button>
-        <button class="btn primary" id="ck-submit" style="font-weight:700">✅ Enviar Checklist</button>
+        <button class="btn primary" id="ck-submit">${icon('check', 16)} Enviar checklist</button>
       </div>
     `, {
       className: 'ck-sheet',
@@ -1796,9 +1799,7 @@ export function fleetView(root, params = {}) {
             $$('[data-ck-type-btn]', el).forEach((b) => {
               const active = b.dataset.ckTypeBtn === t;
               b.className = 'btn' + (active ? ' primary' : '');
-              b.textContent = b.dataset.ckTypeBtn === 'saida'
-                ? `📤 (${active ? 'X' : ' '}) Saída`
-                : `📥 (${active ? 'X' : ' '}) Chegada`;
+              b.textContent = b.dataset.ckTypeBtn === 'saida' ? 'Saída' : 'Chegada';
             });
           };
         });
@@ -1813,14 +1814,14 @@ export function fleetView(root, params = {}) {
           const pb = $('[data-slot-badge="pneus"]', el);
           const ps = $('[data-slot="pneus"]', el);
           if (pb && ps && !stagePhotos.pneus) {
-            pb.textContent = tireIrregular ? 'OBRIGATÓRIA' : 'Opcional';
+            pb.textContent = tireIrregular ? 'Obrigatória' : 'Opcional';
             pb.className = 'badge xs ' + (tireIrregular ? 'danger' : '');
             ps.classList.toggle('danger', tireIrregular);
           }
           const lb = $('[data-slot-badge="iluminacao"]', el);
           const ls = $('[data-slot="iluminacao"]', el);
           if (lb && ls && !stagePhotos.iluminacao) {
-            lb.textContent = lightIrregular ? 'OBRIGATÓRIA' : 'Opcional';
+            lb.textContent = lightIrregular ? 'Obrigatória' : 'Opcional';
             lb.className = 'badge xs ' + (lightIrregular ? 'danger' : '');
             ls.classList.toggle('danger', lightIrregular);
           }
@@ -1857,10 +1858,10 @@ export function fleetView(root, params = {}) {
                 $('img', prev).src = dataUrl;
               }
               const bdg = $(`[data-item-photo-badge="${id}"]`, row);
-              if (bdg) bdg.textContent = '✓ OK';
+              if (bdg) bdg.textContent = 'OK';
               const lbl = $(`[data-item-photo-lbl="${id}"]`, row);
               if (lbl) lbl.classList.add('has-photo');
-              toast('Foto do item anexada!');
+              toast('Foto do item anexada');
             } catch (err) { toast('Falha ao processar foto: ' + err.message, 'err'); }
           });
         });
@@ -1884,7 +1885,7 @@ export function fleetView(root, params = {}) {
                 card.classList.remove('mandatory', 'danger');
                 card.classList.add('done');
               }
-              toast('Foto anexada com sucesso!');
+              toast('Foto anexada');
             } catch (err) { toast('Erro ao carregar foto: ' + err.message, 'err'); }
           });
         });
@@ -1922,15 +1923,15 @@ export function fleetView(root, params = {}) {
               },
             });
             if (r.wo) {
-              toast(`Checklist salvo! OS #${r.wo.number} aberta automaticamente com as fotos.`, 'warn', 5000);
+              toast(`Checklist salvo • OS ${r.wo.number} aberta com as fotos`, 'warn', 5000);
             } else {
-              toast('Checklist de viagem registrado com sucesso!');
+              toast('Checklist de viagem registrado');
             }
             m.close();
             onSaved?.();
           } catch (e) {
             const btn = $('#ck-submit', el);
-            if (btn) { btn.disabled = false; btn.textContent = '✅ Enviar Checklist'; }
+            if (btn) { btn.disabled = false; btn.innerHTML = `${icon('check', 16)} Enviar checklist`; }
             toast(e.message, 'err');
           }
         };
@@ -1944,48 +1945,48 @@ export function fleetView(root, params = {}) {
       const c = r.checklist;
       const p = c.photos || {};
       const photoLabels = [
-        ['painel', '1️⃣ Painel (Motor Ligado)'],
-        ['pneus', '2️⃣ Pneus & Rodagem'],
-        ['iluminacao', '3️⃣ Iluminação & Sinalização'],
-        ['frente', '4️⃣ Caminhão — Frente'],
-        ['traseira', '4️⃣ Caminhão — Traseira'],
-        ['lateral_direita', '4️⃣ Caminhão — Lat. Direita'],
-        ['lateral_esquerda', '4️⃣ Caminhão — Lat. Esquerda'],
+        ['painel', '1. Painel (motor ligado)'],
+        ['pneus', '2. Pneus e rodagem'],
+        ['iluminacao', '3. Iluminação e sinalização'],
+        ['frente', '4. Caminhão — Frente'],
+        ['traseira', '4. Caminhão — Traseira'],
+        ['lateral_direita', '4. Caminhão — Lat. Direita'],
+        ['lateral_esquerda', '4. Caminhão — Lat. Esquerda'],
       ].filter(([k]) => p[k]);
 
       sheet(`
         <div class="ck-top-bar">
           <div>
-            <h2>📋 Checklist — ${esc(c.plate)} (${c.type === 'saida' ? 'Saída' : 'Chegada'})</h2>
-            <div class="muted xs">${fmtDateTime(c.created_at)} • ${esc(c.driver_name || '—')} ${c.km != null ? `• ${numFmt(c.km)} km` : ''}</div>
+            <h2>Checklist — ${esc(c.plate)} (${c.type === 'saida' ? 'Saída' : 'Chegada'})</h2>
+            <div class="muted xs mono">${fmtDateTime(c.created_at)} • ${esc(c.driver_name || '—')} ${c.km != null ? `• ${numFmt(c.km)} km` : ''}</div>
           </div>
-          <button type="button" class="icon-btn" data-close aria-label="Fechar">${icon('x', 18)}</button>
+          <button type="button" class="icon-btn" data-close aria-label="Fechar">${icon('x', 16)}</button>
         </div>
 
         ${photoLabels.length ? `
-          <div class="section-title" style="margin-top:4px"><span>📸 Fotos do Checklist (${photoLabels.length})</span></div>
-          <div class="ck-photo-grid-4" style="margin-bottom:14px">
+          <div class="section-title" style="margin-top:4px"><span>${icon('camera', 16)} Fotos do checklist (${photoLabels.length})</span></div>
+          <div class="ck-photo-grid-4" style="margin-bottom:16px">
             ${photoLabels.map(([k, lbl], idx) => `
-              <a href="${esc(p[k])}" data-ck-photo="${idx}" title="Clique para ampliar com zoom" style="text-decoration:none;color:inherit;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface-2);display:block">
+              <a href="${esc(p[k])}" data-ck-photo="${idx}" title="Clique para ampliar com zoom" style="text-decoration:none;color:inherit;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface-2);display:block">
                 <img src="${esc(p[k])}" alt="${esc(lbl)}" style="width:100%;height:92px;object-fit:cover;display:block" />
-                <div class="xs" style="padding:6px;font-weight:700;text-align:center">${esc(lbl)}</div>
+                <div class="xs" style="padding:8px;font-weight:500;text-align:center">${esc(lbl)}</div>
               </a>
             `).join('')}
           </div>
         ` : ''}
 
-        <div class="section-title"><span>Itens Verificados</span></div>
-        <div style="display:flex;flex-direction:column;gap:6px">
+        <div class="section-title"><span>Itens verificados</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
           ${(c.answers || []).map((a) => `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px solid ${a.status === 'problema' ? 'var(--danger)' : 'var(--border)'};gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid ${a.status === 'problema' ? 'var(--danger)' : 'var(--border)'};gap:8px">
               <div style="min-width:0;flex:1">
-                <div class="xs muted">${esc(a.category || '')}</div>
-                <strong style="font-size:13px;display:block">• ${esc(a.label)}</strong>
-                ${a.note ? `<div class="xs" style="color:var(--danger-text);margin-top:2px">⚠️ ${esc(a.note)}</div>` : ''}
+                <div class="xs muted">${esc(String(a.category || '').replace(/^[\d\uFE0F\u20E3\s]+/, '').trim())}</div>
+                <strong style="font-size:13px;font-weight:500;display:block">${esc(a.label)}</strong>
+                ${a.note ? `<div class="xs" style="color:var(--danger-text);margin-top:4px;display:inline-flex;align-items:center;gap:4px">${icon('alert', 12)} ${esc(a.note)}</div>` : ''}
               </div>
-              <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
-                ${a.photo_url ? `<a href="${esc(a.photo_url)}" data-ck-item-photo="${esc(a.photo_url)}" data-ck-item-lbl="${esc(a.label)}" class="btn sm" title="Ampliar foto">📸</a>` : ''}
-                <span class="badge ${a.status === 'ok' ? 'ok' : a.status === 'problema' ? 'danger' : ''}">${a.status === 'ok' ? 'OK' : 'IRREGULAR'}</span>
+              <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+                ${a.photo_url ? `<a href="${esc(a.photo_url)}" data-ck-item-photo="${esc(a.photo_url)}" data-ck-item-lbl="${esc(a.label)}" class="btn sm" title="Ampliar foto">${icon('camera', 14)}</a>` : ''}
+                <span class="badge ${a.status === 'ok' ? 'ok' : a.status === 'problema' ? 'danger' : ''}">${a.status === 'ok' ? 'OK' : 'Irregular'}</span>
               </div>
             </div>
           `).join('')}
@@ -1993,7 +1994,7 @@ export function fleetView(root, params = {}) {
 
         ${c.notes ? `
           <div class="card" style="margin-top:12px;background:var(--surface-2);padding:12px">
-            <strong class="xs">⚠️ Observações / Avarias encontradas:</strong>
+            <strong class="xs" style="display:inline-flex;align-items:center;gap:4px">${icon('alert', 12)} Observações e avarias</strong>
             <div class="small" style="margin-top:4px">${esc(c.notes)}</div>
           </div>
         ` : ''}
@@ -2075,7 +2076,7 @@ export function fleetView(root, params = {}) {
                 last_date: $('#pl-ldate', el).value || todayIso(),
               },
             });
-            toast('Plano preventivo criado!');
+            toast('Plano preventivo criado');
             m.close();
             onSaved?.();
           } catch (e) { toast(e.message, 'err'); }
@@ -2112,7 +2113,7 @@ export function fleetView(root, params = {}) {
                 notes: $('#pd-notes', el).value.trim() || null,
               },
             });
-            toast('Preventiva registrada e próximo ciclo atualizado!');
+            toast('Preventiva registrada e próximo ciclo atualizado');
             m.close();
             onSaved?.();
           } catch (e) { toast(e.message, 'err'); }
@@ -2160,7 +2161,7 @@ export function fleetView(root, params = {}) {
                 position: $('#ti-pos', el).value.trim().toUpperCase() || null,
               },
             });
-            toast('Pneu cadastrado!');
+            toast('Pneu cadastrado');
             m.close();
             onSaved?.();
           } catch (e) { toast(e.message, 'err'); }
@@ -2171,7 +2172,7 @@ export function fleetView(root, params = {}) {
 
   function openTireEventModal(tire, onSaved) {
     sheet(`
-      <h2>Movimentar Pneu 🔥 ${esc(tire.serial || '')}</h2>
+      <h2>Movimentar pneu ${esc(tire.serial || '')}</h2>
       <p class="muted small">Situação atual: <strong>${esc(tire.status)}</strong> ${tire.plate ? `em ${esc(tire.plate)} (${esc(tire.position)})` : ''}</p>
       <label class="field"><span>Operação *</span>
         <select class="select" id="te-type">
@@ -2209,7 +2210,7 @@ export function fleetView(root, params = {}) {
                 notes: $('#te-notes', el).value.trim() || null,
               },
             });
-            toast('Movimentação de pneu registrada!');
+            toast('Movimentação de pneu registrada');
             m.close();
             onSaved?.();
           } catch (e) { toast(e.message, 'err'); }
@@ -2231,7 +2232,7 @@ export function fleetView(root, params = {}) {
     });
 
     sheet(`
-      <h2>📄 ${isEdit ? 'Atualizar / Renovar Documento' : 'Cadastrar Documento / Licença'}</h2>
+      <h2>${icon('doc', 18)} ${isEdit ? 'Atualizar documento' : 'Cadastrar documento ou licença'}</h2>
       <div class="form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <label class="field"><span>Vincular a *</span>
           <select class="select" id="dc-etype" ${isEdit ? 'disabled' : ''}>
@@ -2251,14 +2252,14 @@ export function fleetView(root, params = {}) {
       </div>
 
       <div class="field" style="margin-top:8px">
-        <span>📎 Arquivo do Documento (PDF ou Foto/Imagem)</span>
+        <span>Arquivo do documento (PDF ou imagem)</span>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px">
           <label class="btn sm" style="cursor:pointer">
-            📤 Escolher PDF ou Foto
+            ${icon('upload', 14)} Escolher PDF ou foto
             <input type="file" id="dc-file" accept="application/pdf,image/*" hidden />
           </label>
           <span id="dc-file-name" class="xs muted">${uploadedUrl ? 'Arquivo já anexado' : 'Nenhum arquivo selecionado'}</span>
-          ${uploadedUrl ? `<a class="btn sm" href="${esc(uploadedUrl)}" target="_blank" rel="noopener">👁️ Ver Atual</a>` : ''}
+          ${uploadedUrl ? `<a class="btn sm" href="${esc(uploadedUrl)}" target="_blank" rel="noopener">${icon('eye', 14)} Ver atual</a>` : ''}
         </div>
       </div>
 
@@ -2284,7 +2285,7 @@ export function fleetView(root, params = {}) {
           const f = e.target.files?.[0];
           if (!f) return;
           pendingFile = f;
-          $('#dc-file-name', el).textContent = `✓ ${f.name}`;
+          $('#dc-file-name', el).textContent = f.name;
         });
 
         $('#dc-save', el).onclick = async () => {
@@ -2311,10 +2312,10 @@ export function fleetView(root, params = {}) {
             };
             if (isEdit) {
               await api(`/api/fleet/documents/${doc.id}`, { method: 'PUT', body: payload });
-              toast('Documento atualizado!');
+              toast('Documento atualizado');
             } else {
               await api('/api/fleet/documents', { method: 'POST', body: payload });
-              toast('Documento cadastrado!');
+              toast('Documento cadastrado');
             }
             m.close();
             onSaved?.();
@@ -2336,8 +2337,8 @@ export function fleetView(root, params = {}) {
       const selectedIds = new Set(cfg.user_ids || []);
 
       sheet(`
-        <h2>🔔 Alertas de Vencimento no WhatsApp</h2>
-        <p class="muted xs">Escolha quem deve receber avisos automáticos no WhatsApp quando um documento (CRLV, ANTT, Seguro, Tacógrafo, CNH, etc.) estiver perto de vencer ou vencido.</p>
+        <h2>${icon('bell', 18)} Alertas de vencimento no WhatsApp</h2>
+        <p class="muted xs">Escolha quem deve receber avisos automáticos no WhatsApp quando um documento (CRLV, ANTT, Seguro, Tacógrafo, CNH) estiver perto de vencer ou vencido.</p>
 
         <label class="row" style="gap:8px;align-items:center;margin:12px 0;cursor:pointer">
           <input type="checkbox" id="da-enabled" ${cfg.enabled !== false ? 'checked' : ''} />
@@ -2355,7 +2356,7 @@ export function fleetView(root, params = {}) {
           </label>
         </div>
 
-        <div class="section-title"><span>👥 Selecionar Pessoas que Receberão no WhatsApp</span></div>
+        <div class="section-title"><span>${icon('users', 16)} Destinatários no WhatsApp</span></div>
         <div style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;padding:8px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
           ${users.map((u) => {
             const hasPhone = Boolean(u.phone && String(u.phone).replace(/\D/g, '').length >= 10);
@@ -2381,8 +2382,8 @@ export function fleetView(root, params = {}) {
 
         <div class="sheet-actions" style="flex-wrap:wrap;gap:8px">
           <button class="btn" data-close>Cancelar</button>
-          <button class="btn" id="da-test">📨 Testar Envio Agora</button>
-          <button class="btn primary" id="da-save">💾 Salvar Configuração</button>
+          <button class="btn" id="da-test">${icon('send', 16)} Testar envio agora</button>
+          <button class="btn primary" id="da-save">${icon('save', 16)} Salvar configuração</button>
         </div>
       `, {
         onMount(el, m) {
@@ -2397,7 +2398,7 @@ export function fleetView(root, params = {}) {
           $('#da-save', el).onclick = async () => {
             try {
               await api('/api/fleet/documents/alerts-config', { method: 'PUT', body: collect() });
-              toast('Configuração de alertas no WhatsApp salva!');
+              toast('Configuração de alertas no WhatsApp salva');
               m.close();
               onSaved?.();
             } catch (e) { toast(e.message, 'err'); }
@@ -2413,13 +2414,13 @@ export function fleetView(root, params = {}) {
               const sent = r.sent ?? 0;
               const matched = r.matched ?? 0;
               toast(r.testSent
-                ? `Mensagem de teste enviada para ${sent} pessoa(s)!`
-                : `Alertas enviados para ${sent} pessoa(s) (${matched} documento(s) no prazo).`);
+                ? `Mensagem de teste enviada para ${sent} pessoa(s)`
+                : `Alertas enviados para ${sent} pessoa(s) (${matched} documento(s) no prazo)`);
             } catch (e) {
               toast(e.message, 'err');
             } finally {
               btn.disabled = false;
-              btn.textContent = '📨 Testar Envio Agora';
+              btn.innerHTML = `${icon('send', 16)} Testar envio agora`;
             }
           };
         },
@@ -2429,9 +2430,9 @@ export function fleetView(root, params = {}) {
 
   function openFineModal(fine = null, onSaved) {
     sheet(`
-      <h2>🚨 Registrar Multa de Trânsito</h2>
-      <p class="muted xs">Se você deixar o motorista em branco, o sistema identifica automaticamente quem estava em viagem no caminhão na data/hora da infração.</p>
-      <div class="form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+      <h2>${icon('alert', 18)} Registrar multa de trânsito</h2>
+      <p class="muted xs">Se deixar o motorista em branco, o sistema identifica automaticamente quem estava em viagem no caminhão na data e hora da infração.</p>
+      <div class="form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px">
         <label class="field"><span>Veículo *</span>
           <select class="select" id="fn-veh">
             ${cache.vehicles.map((v) => `<option value="${esc(v.id)}">${esc(v.plate)} ${v.nickname ? `(${esc(v.nickname)})` : ''}</option>`).join('')}
@@ -2439,7 +2440,7 @@ export function fleetView(root, params = {}) {
         </label>
         <label class="field"><span>Motorista (opcional)</span>
           <select class="select" id="fn-drv">
-            <option value="">🔍 Identificar pela viagem no horário</option>
+            <option value="">Identificar pela viagem no horário</option>
             ${cache.drivers.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('')}
           </select>
         </label>
@@ -2475,7 +2476,7 @@ export function fleetView(root, params = {}) {
                 location: $('#fn-loc', el).value.trim() || null,
               },
             });
-            toast(r.driver_detected ? `Multa salva! Motorista identificado automaticamente: ${r.fine.driver_name}` : 'Multa registrada!');
+            toast(r.driver_detected ? `Multa salva • Motorista identificado: ${r.fine.driver_name}` : 'Multa registrada');
             m.close();
             onSaved?.();
           } catch (e) { toast(e.message, 'err'); }
@@ -2526,7 +2527,7 @@ export function fleetView(root, params = {}) {
             };
             if (isEdit) await api(`/api/fleet/drivers/${drv.id}`, { method: 'PUT', body: payload });
             else await api('/api/fleet/drivers', { method: 'POST', body: payload });
-            toast('Dados do motorista salvos!');
+            toast('Dados do motorista salvos');
             m.close();
             onSaved?.();
           } catch (e) { toast(e.message, 'err'); }
@@ -2537,7 +2538,7 @@ export function fleetView(root, params = {}) {
 
   function openCostModal(onSaved) {
     sheet(`
-      <h2>💰 Lançar Despesa / Custo da Frota</h2>
+      <h2>${icon('dollar', 18)} Lançar despesa da frota</h2>
       <div class="form-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <label class="field"><span>Caminhão *</span>
           <select class="select" id="cs-veh">
@@ -2571,7 +2572,7 @@ export function fleetView(root, params = {}) {
                 description: $('#cs-desc', el).value.trim() || null,
               },
             });
-            toast('Custo registrado!');
+            toast('Custo registrado');
             m.close();
             onSaved?.();
           } catch (e) { toast(e.message, 'err'); }

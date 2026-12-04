@@ -135,50 +135,50 @@ function renderNav() {
     // Solicitante: abertura e acompanhamento dos seus chamados (+ Frota se for motorista/gestor/mecânico)
     html = `
       <button class="nav-item" data-nav="#/" id="nav-os">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
-        Meus Chamados
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+        Meus chamados
       </button>
       ${canFleet ? `
       <button class="nav-item" data-nav="#/frota" id="nav-fleet">
-        ${icon('truck', 22)}
+        ${icon('truck', 18)}
         Frota
       </button>
       ` : ''}
       <button class="nav-fab" data-nav="#/nova" id="nav-new" aria-label="Abrir chamado">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
       <button class="nav-item" data-action="profile" id="nav-profile">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-        Meu Perfil
+        ${icon('user', 18)}
+        Perfil
       </button>
     `;
   } else {
     // Manutentor, Gerente, Admin e Super Admin: acesso direto às Ordens, Preventivas, Frota (se habilitado), Indicadores e Mais
     html = `
       <button class="nav-item" data-nav="#/" id="nav-os">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
         Ordens
       </button>
       ${canFleet ? `
       <button class="nav-item" data-nav="#/frota" id="nav-fleet">
-        ${icon('truck', 22)}
+        ${icon('truck', 18)}
         Frota
       </button>
       ` : `
       <button class="nav-item" data-nav="#/preventivas" id="nav-prev">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
         Preventivas
       </button>
       `}
       <button class="nav-fab" data-nav="#/nova" id="nav-new" aria-label="Abrir nova OS">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
       <button class="nav-item" data-nav="#/indicadores" id="nav-kpi">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        ${icon('trendingUp', 18)}
         Indicadores
       </button>
       <button class="nav-item" data-nav="#/mais" id="nav-more">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
         Mais
       </button>
     `;
@@ -233,42 +233,42 @@ function showUserProfile() {
 
     <div class="profile-actions" style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
       <button class="btn" id="btn-prof-install" style="justify-content:flex-start">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span class="grow" style="text-align:left">Instalar no Celular / Computador</span>
+        ${icon('download', 16)}
+        <span class="grow" style="text-align:left">Instalar no celular ou computador</span>
       </button>
 
       <button class="btn" id="btn-prof-push-test" style="justify-content:flex-start">
-        🔔 <span class="grow" style="text-align:left">Testar Notificações no Celular</span>
-        <span class="badge ${'Notification' in window && Notification.permission === 'granted' ? 'ok' : 'warn'} xs">${'Notification' in window && Notification.permission === 'granted' ? 'Ativo ✓' : 'Ativar'}</span>
+        ${icon('bell', 16)} <span class="grow" style="text-align:left">Testar notificações</span>
+        <span class="badge ${'Notification' in window && Notification.permission === 'granted' ? 'ok' : 'warn'} xs">${'Notification' in window && Notification.permission === 'granted' ? 'Ativo' : 'Ativar'}</span>
       </button>
 
       <button class="btn" id="btn-prof-chpass" style="justify-content:flex-start">
-        ${icon('key', 18)} <span class="grow" style="text-align:left">Alterar Minha Senha</span>
+        ${icon('key', 16)} <span class="grow" style="text-align:left">Alterar senha</span>
       </button>
 
       ${(u.role === 'admin' || u.role === 'superadmin') ? `
       <button class="btn" id="btn-prof-whatsapp" style="justify-content:flex-start">
-        <span style="color:#25d366">${icon('message', 18)}</span>
-        <span class="grow" style="text-align:left">Robô WhatsApp & Templates de OS</span>
+        ${icon('message', 16)}
+        <span class="grow" style="text-align:left">Robô WhatsApp e templates</span>
         <span class="badge ${u.role === 'superadmin' ? 'role-super' : 'role-admin'} xs">${u.role === 'superadmin' ? 'Super Admin' : 'Admin'}</span>
       </button>
       <button class="btn" id="btn-prof-config" style="justify-content:flex-start">
-        ${icon('cog', 18)}
-        <span class="grow" style="text-align:left">Configurações do Sistema</span>
+        ${icon('cog', 16)}
+        <span class="grow" style="text-align:left">Configurações do sistema</span>
       </button>
       <button class="btn" id="btn-prof-cadastros" style="justify-content:flex-start">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><path d="M19 11v6M22 14h-6"/></svg>
-        <span class="grow" style="text-align:left">Central de Cadastros (Máquinas, Setores, Equipe)</span>
+        ${icon('users', 16)}
+        <span class="grow" style="text-align:left">Cadastros de máquinas, setores e equipe</span>
       </button>
       ` : `
       <button class="btn" id="btn-prof-config" style="justify-content:flex-start">
-        ${icon('cog', 18)}
+        ${icon('cog', 16)}
         <span class="grow" style="text-align:left">Configurações</span>
       </button>
       `}
 
       <button class="btn danger" id="btn-prof-logout" style="justify-content:flex-start;margin-top:8px">
-        ${icon('logOut', 18)} <span class="grow" style="text-align:left">Sair da Conta (Logout)</span>
+        ${icon('logOut', 16)} <span class="grow" style="text-align:left">Sair da conta</span>
       </button>
     </div>
   `, {
@@ -321,7 +321,7 @@ function setTheme(theme) {
   updateThemeUI();
   const meta = $('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', theme === 'dark' ? '#0b0f17' : '#ffffff');
+    meta.setAttribute('content', theme === 'dark' ? '#141415' : '#fafafa');
   }
 }
 
@@ -476,7 +476,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
-  toast('Nova OS instalado com sucesso na sua tela inicial!', 'ok');
+  toast('Nova OS instalado na tela inicial', 'ok');
   updateInstallButton();
 });
 
@@ -497,68 +497,68 @@ function updateInstallButton() {
 function openInstallModal() {
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   if (isStandalone()) {
-    return toast('O Nova OS já está instalado como aplicativo!', 'ok');
+    return toast('O Nova OS já está instalado como aplicativo', 'ok');
   }
 
   sheet(`
     <div style="text-align:center;padding:8px 0 4px">
-      <div class="brand-logo" style="width:56px;height:56px;border-radius:16px;margin:0 auto 12px">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>
+      <div class="brand-logo" style="width:48px;height:48px;border-radius:12px;margin:0 auto 12px">
+        ${icon('wrench', 20)}
       </div>
-      <h2 style="font-size:20px;margin-bottom:4px">Instalar Aplicativo no Celular</h2>
-      <p class="muted small">Acesse o sistema direto da tela de início, mesmo sem internet no chão de fábrica.</p>
+      <h2 style="font-size:18px;margin-bottom:4px">Instalar aplicativo no celular</h2>
+      <p class="muted small">Acesse o sistema direto da tela de início, mesmo sem internet no chão de fábrica</p>
     </div>
 
     ${isIOS ? `
       <div class="card" style="margin:16px 0;background:var(--surface-2);border-color:var(--border-strong)">
-        <div style="font-weight:700;font-size:14px;margin-bottom:10px;color:var(--accent)">
-          Como instalar no iPhone / iPad (Safari):
+        <div style="font-weight:500;font-size:14px;margin-bottom:12px;color:var(--accent-text)">
+          Como instalar no iPhone / iPad (Safari)
         </div>
         <div class="ios-guide-step">
           <div class="ios-step-num">1</div>
           <div>
             <strong>Toque no botão de Compartilhar</strong>
-            <p class="muted xs" style="margin:2px 0 0">Localizado na barra de navegação do Safari (ícone do quadrado com a seta para cima).</p>
+            <p class="muted xs" style="margin:4px 0 0">Localizado na barra de navegação do Safari.</p>
           </div>
         </div>
         <div class="ios-guide-step">
           <div class="ios-step-num">2</div>
           <div>
-            <strong>Toque em "Adicionar à Tela de Início"</strong>
-            <p class="muted xs" style="margin:2px 0 0">Role a lista de opções para baixo e toque no ícone com o sinal (+).</p>
+            <strong>Toque em Adicionar à Tela de Início</strong>
+            <p class="muted xs" style="margin:4px 0 0">Role a lista de opções para baixo e toque no sinal de mais.</p>
           </div>
         </div>
         <div class="ios-guide-step">
           <div class="ios-step-num">3</div>
           <div>
-            <strong>Toque em "Adicionar"</strong>
-            <p class="muted xs" style="margin:2px 0 0">No canto superior direito. O aplicativo aparecerá instantaneamente na sua tela inicial!</p>
+            <strong>Toque em Adicionar</strong>
+            <p class="muted xs" style="margin:4px 0 0">No canto superior direito para concluir a instalação.</p>
           </div>
         </div>
       </div>
       <div class="sheet-actions">
-        <button class="btn primary block" data-close>Entendido, vou adicionar!</button>
+        <button class="btn primary block" data-close>Entendido</button>
       </div>
     ` : `
       <div class="card tight" style="margin:16px 0;background:var(--surface-2)">
-        <div class="row" style="gap:10px;align-items:center;margin-bottom:8px">
-          <span style="font-size:20px">🚀</span>
-          <span class="small"><strong>Acesso rápido com 1 toque:</strong> abre em tela cheia como app nativo.</span>
+        <div class="row" style="gap:12px;align-items:center;margin-bottom:8px">
+          <span class="muted">${icon('smartphone', 16)}</span>
+          <span class="small"><strong>Acesso rápido:</strong> abre em tela cheia como aplicativo</span>
         </div>
-        <div class="row" style="gap:10px;align-items:center;margin-bottom:8px">
-          <span style="font-size:20px">📶</span>
-          <span class="small"><strong>Offline no galpão:</strong> consulte ordens e aponte tempos mesmo sem sinal de Wi-Fi.</span>
+        <div class="row" style="gap:12px;align-items:center;margin-bottom:8px">
+          <span class="muted">${icon('wifi', 16)}</span>
+          <span class="small"><strong>Offline no galpão:</strong> consulta e apontamentos sem sinal</span>
         </div>
-        <div class="row" style="gap:10px;align-items:center">
-          <span style="font-size:20px">🔔</span>
-          <span class="small"><strong>Alertas sonoros:</strong> seja notificado de chamados direcionados a você.</span>
+        <div class="row" style="gap:12px;align-items:center">
+          <span class="muted">${icon('bell', 16)}</span>
+          <span class="small"><strong>Alertas sonoros:</strong> avisos para chamados atribuídos</span>
         </div>
       </div>
 
       <div class="sheet-actions">
         <button class="btn" data-close>Mais tarde</button>
         <button class="btn primary" id="btn-do-install">
-          ${icon('plus', 18)} Instalar Agora
+          ${icon('download', 16)} Instalar agora
         </button>
       </div>
     `}
@@ -570,12 +570,12 @@ function openInstallModal() {
           deferredInstallPrompt.prompt();
           const { outcome } = await deferredInstallPrompt.userChoice;
           if (outcome === 'accepted') {
-            toast('Instalando Nova OS...', 'ok');
+            toast('Instalando Nova OS', 'ok');
           }
           deferredInstallPrompt = null;
         } else {
           modal.close();
-          toast('No seu navegador Android/Edge, toque no menu de 3 pontos (⋮) e selecione "Instalar aplicativo" ou "Adicionar à tela inicial".', 'warn', 7000);
+          toast('No menu do navegador, selecione Instalar aplicativo ou Adicionar à tela inicial', 'warn', 7000);
         }
       });
     }
@@ -667,22 +667,22 @@ export async function setupPushNotifications(forcePrompt = false) {
 // Dispara notificação de teste direto no aparelho do usuário logado
 export async function testPushNotification() {
   if (!('Notification' in window)) {
-    return toast('Este navegador não suporta notificações de sistema.', 'err');
+    return toast('Este navegador não suporta notificações de sistema', 'err');
   }
 
   if (Notification.permission !== 'granted') {
     const setup = await setupPushNotifications(true);
     if (setup.status !== 'granted') {
-      return toast('Permissão de notificações não concedida. Habilite nas configurações do navegador.', 'warn', 5000);
+      return toast('Habilite as notificações nas configurações do navegador', 'warn', 5000);
     }
   } else {
     await setupPushNotifications(false);
   }
 
   try {
-    toast('Disparando notificação de teste...', 'info', 1800);
+    toast('Enviando notificação de teste', 'info', 1800);
     await api('/api/push/test', { method: 'POST' });
-    toast('Notificação push enviada! Ela aparecerá mesmo se o celular estiver bloqueado.', 'ok', 6000);
+    toast('Notificação push enviada', 'ok', 5000);
   } catch (e) {
     toast('Falha ao enviar notificação de teste: ' + e.message, 'err');
   }

@@ -10,8 +10,8 @@
   <link rel="apple-touch-icon" href="/icons/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=25" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=37" />
 
   <script>
     (function() {
@@ -22,10 +22,10 @@
 
   <style>
     :root {
-      --wa-fleet: #0284c7;
-      --wa-fleet-hover: #0369a1;
-      --wa-emerald: #10b981;
-      --font-mono: 'JetBrains Mono', monospace;
+      --wa-fleet: var(--accent);
+      --wa-fleet-hover: var(--accent);
+      --wa-emerald: var(--ok);
+      --font-mono: 'IBM Plex Mono', monospace;
     }
 
     body {
@@ -44,7 +44,7 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
-      animation: viewIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: viewIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes viewIn {
@@ -88,21 +88,21 @@
     }
 
     .page-icon-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #ffffff;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
       display: grid;
       place-items: center;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
       flex-shrink: 0;
     }
 
     .page-title-text h1 {
       font-family: var(--font-display);
       font-size: 22px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text);
       margin: 0;
     }
@@ -179,7 +179,7 @@
 
     .wa-card-title {
       font-size: 16.5px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text);
       display: flex;
       align-items: center;
@@ -268,19 +268,20 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 18px;
-      border-radius: 10px;
+      padding: 8px 16px;
+      border-radius: 8px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       border: 1px solid transparent;
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
+      transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .btn-primary { background: var(--accent); color: #ffffff; }
-    .btn-emerald { background: #10b981; color: #ffffff; }
-    .btn-fleet { background: #0284c7; color: #ffffff; }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); }
+    .btn-emerald { background: var(--accent); color: var(--accent-fg); }
+    .btn-fleet { background: var(--accent); color: var(--accent-fg); }
     .btn-secondary { background: var(--surface-2); border-color: var(--border); color: var(--text-2); }
     .btn-danger { background: var(--danger-soft); color: var(--danger-text); }
 
@@ -327,8 +328,8 @@
 
     .template-chip.active {
       background: var(--surface);
-      border-color: #0284c7;
-      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
     }
 
     .template-chip strong { font-size: 13px; color: var(--text); }
@@ -367,9 +368,9 @@
     }
 
     .var-pill {
-      background: rgba(2, 132, 199, 0.14);
-      border: 1px solid rgba(2, 132, 199, 0.35);
-      color: #38bdf8;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      color: var(--accent);
       padding: 3px 8px;
       border-radius: 6px;
       font-size: 11.5px;
@@ -473,16 +474,14 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: 11px;
+      font-weight: 600;
       color: #00a884;
       margin-bottom: 4px;
     }
     .wa-poll-title {
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 600;
       color: #ffffff;
       margin-bottom: 3px;
     }
@@ -511,9 +510,9 @@
       padding: 9px 11px;
       color: #e9edef;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .wa-poll-opt:hover {
       background: rgba(0, 168, 132, 0.15);
@@ -545,8 +544,8 @@
       margin-top: 10px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(2, 132, 199, 0.18);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -556,13 +555,13 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      background: #0284c7;
-      color: #fff !important;
+      background: var(--accent);
+      color: var(--accent-fg) !important;
       text-decoration: none !important;
       padding: 8px 12px;
       border-radius: 8px;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 600;
       text-align: center;
     }
 
@@ -577,33 +576,35 @@
     }
 
     .wa-toast {
-      padding: 12px 18px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
       color: #ffffff;
       box-shadow: var(--shadow-lg);
     }
-    .wa-toast.success { background: #059669; }
-    .wa-toast.error { background: #e11d48; }
-    .wa-toast.info { background: #0284c7; }
+    .wa-toast.success { background: #15803d; }
+    .wa-toast.error { background: #be123c; }
+    .wa-toast.info { background: #232325; color: #f4f4f5; }
   </style>
 </head>
 <body>
   <header class="app-header">
     <a class="brand" href="/#/frota" aria-label="Nova OS — Frota">
       <span class="brand-logo" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
       </span>
       <span>Nova OS<small>Frota WhatsApp</small></span>
     </a>
 
     <div class="header-actions" style="gap: 8px;">
       <a href="/whatsapp" class="btn btn-secondary" style="padding: 7px 12px; font-size: 12px;">
-        🔧 Ir p/ WhatsApp da Fábrica
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>
+        <span>WhatsApp da Fábrica</span>
       </a>
       <a href="/#/frota" class="btn btn-fleet" style="padding: 7px 12px; font-size: 12.5px;">
-        &larr; Voltar para Frota
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Voltar para Frota</span>
       </a>
     </div>
   </header>
@@ -618,8 +619,8 @@
 
       <div class="page-title-row">
         <div class="page-title-left">
-          <div class="page-icon-badge">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="page-icon-badge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>
             </svg>
           </div>
@@ -633,33 +634,42 @@
 
     <nav class="tabs-nav">
       <button class="tab-btn active" data-tab="tab-conn">
-        <span>📡 Conexão, Evolution & Grupo da Frota</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+        <span>Conexão, Evolution & Grupo da Frota</span>
       </button>
       <button class="tab-btn" data-tab="tab-templates">
-        <span>📝 Templates de OS da Frota (Por Placa)</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Templates de OS da Frota (Por Placa)</span>
       </button>
       <button class="tab-btn" data-tab="tab-sim">
-        <span>🤖 Simulador do Robô da Frota</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>
+        <span>Simulador do Robô da Frota</span>
       </button>
     </nav>
 
     <!-- ABA 1: CONEXÃO, EVOLUTION E GRUPO -->
     <div id="tab-conn" class="tab-pane active">
-      <div class="wa-card" style="border-color: rgba(2, 132, 199, 0.4);">
+      <div class="wa-card">
         <div class="wa-card-header">
-          <span class="wa-card-title">💡 Como Funciona o Atendimento Separado da Frota</span>
+          <span class="wa-card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Como Funciona o Atendimento Separado da Frota
+          </span>
           <span class="status-badge connected" id="sharedModeBadge">Ativo no Mesmo Número ou Dedicado</span>
         </div>
         <p class="wa-card-desc">
           • <strong>No mesmo WhatsApp da Manutenção:</strong> Basta o motorista enviar a palavra <strong><code>frota</code></strong> (ou <code>frota RMI1A95</code>) que o robô entra automaticamente no fluxo exclusivo de veículos, pedindo a <strong>Placa</strong> e o <strong>Hodômetro (Km)</strong> sem misturar com as máquinas da fábrica.<br>
-          • <strong>Com um 2º Telefone Exclusivo (abaixo):</strong> Você também pode conectar um segundo número de WhatsApp (via QR Code nativo ou via <strong>Evolution API</strong>). Nesse segundo número, qualquer mensagem recebida já abre direto o fluxo de veículos da Frota!
+          • <strong>Com um 2º Telefone Exclusivo (abaixo):</strong> Você também pode conectar um segundo número de WhatsApp (via QR Code nativo ou via <strong>Evolution API</strong>). Nesse segundo número, qualquer mensagem recebida já abre direto o fluxo de veículos da Frota.
         </p>
       </div>
 
       <!-- Card 2º Aparelho via QR Code Nativo (Baileys da Frota) -->
       <div class="wa-card">
         <div class="wa-card-header">
-          <span class="wa-card-title">📱 2º Telefone Exclusivo da Frota (Conexão Direta por QR Code)</span>
+          <span class="wa-card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" x2="12.01" y1="18" y2="18"/></svg>
+            2º Telefone Exclusivo da Frota (Conexão Direta por QR Code)
+          </span>
           <div id="statusBadge" class="status-badge disconnected">
             <span class="status-dot"></span>
             <span id="statusText">Verificando...</span>
@@ -691,7 +701,10 @@
       <!-- Card Evolution API Dedicada da Frota -->
       <div class="wa-card">
         <div class="wa-card-header">
-          <span class="wa-card-title">🔗 Configuração Evolution API Exclusiva da Frota (Opcional)</span>
+          <span class="wa-card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            Configuração Evolution API Exclusiva da Frota (Opcional)
+          </span>
           <span class="status-badge" id="evoBadge" style="background: var(--surface-2); color: var(--text-3);">Opcional</span>
         </div>
         <p class="wa-card-desc">
@@ -726,9 +739,12 @@
       <!-- Card Grupo Oficial da Frota -->
       <div class="wa-card">
         <div class="wa-card-header">
-          <span class="wa-card-title">👥 Grupo de WhatsApp das Ordens de Serviço da Frota</span>
+          <span class="wa-card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Grupo de WhatsApp das Ordens de Serviço da Frota
+          </span>
           <div id="activeRecipientBadge" class="status-badge connected" style="display:none">
-            <span>🎯 Grupo Frota:</span> <span id="activeRecipientLabel" style="font-family:var(--font-mono)"></span>
+            <span>Grupo Frota:</span> <span id="activeRecipientLabel" style="font-family:var(--font-mono)"></span>
           </div>
         </div>
         <p class="wa-card-desc">
@@ -762,7 +778,10 @@
       <div class="wa-card">
         <div class="wa-card-header">
           <div>
-            <span class="wa-card-title">📝 Templates Exclusivos das Ordens da Frota</span>
+            <span class="wa-card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Templates Exclusivos das Ordens da Frota
+            </span>
             <p class="wa-card-desc" style="margin-top:4px">
               Estes templates são usados apenas quando o chamado é da Frota (solicitando a <strong>Placa</strong> e o <strong>Hodômetro/Km</strong>, sem mexer nos templates da fábrica).
             </p>
@@ -784,14 +803,17 @@
               <div id="templateVarsContainer" class="vars-pills"></div>
             </div>
             <div style="display:flex;gap:8px;margin-top:8px">
-              <button id="btnSaveTemplate" class="btn btn-emerald" style="flex:1">💾 Salvar Template da Frota</button>
-              <button id="btnResetTemplate" class="btn btn-secondary" style="flex:1">↺ Restaurar Padrão</button>
+              <button id="btnSaveTemplate" class="btn btn-emerald" style="flex:1">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span>Salvar Template da Frota</span>
+              </button>
+              <button id="btnResetTemplate" class="btn btn-secondary" style="flex:1">Restaurar Padrão</button>
             </div>
           </div>
 
           <div>
             <div class="whatsapp-preview-box">
-              <div style="font-size:11px;color:#8696a0;text-transform:uppercase;margin-bottom:12px;font-weight:700">Prévia no WhatsApp do Motorista / Grupo</div>
+              <div style="font-size:12px;color:#8696a0;margin-bottom:12px;font-weight:600">Prévia no WhatsApp do Motorista / Grupo</div>
               <div id="whatsappPreviewBubble" class="whatsapp-bubble"></div>
             </div>
           </div>
@@ -804,34 +826,39 @@
       <div class="wa-card">
         <div class="wa-card-header">
           <div>
-            <span class="wa-card-title">🤖 Simulador do Robô da Frota (Link Direto de 1 Toque)</span>
+            <span class="wa-card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>
+              Simulador do Robô da Frota (Link Direto de 1 Toque)
+            </span>
             <p class="wa-card-desc">Quando o motorista envia <code>Chek</code> e informa a placa, o robô responde com o <strong>Link Direto de 1 Toque no Celular</strong> (sem precisar fazer login).</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <a href="/checklist-frota.html?placa=RMI1A95&motorista=Motorista%20Rufato" target="_blank" class="btn btn-fleet" style="font-size:12px;padding:7px 12px">
-              🔗 Abrir Checklist 1-Toque (RMI1A95)
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>Abrir Checklist 1-Toque (RMI1A95)</span>
             </a>
-            <button id="btnResetSim" class="btn btn-danger" style="font-size:12px;padding:7px 12px">🗑️ Reiniciar</button>
+            <button id="btnResetSim" class="btn btn-danger" style="font-size:12px;padding:7px 12px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>Reiniciar</span>
+            </button>
           </div>
         </div>
 
         <div class="chat-sim-container" style="height: 580px;">
           <div class="chat-sim-header">
-            <div style="color:#fff;font-weight:600;font-size:13.5px">🚚 Assistente WhatsApp — Central de Frota Rufato</div>
-            <span style="font-size:11px;color:#34d399;font-weight:700">✓ Link Direto 1-Toque Ativo</span>
+            <div style="color:#fff;font-weight:600;font-size:13.5px">Assistente WhatsApp · Central de Frota Rufato</div>
+            <span style="font-size:11px;color:#34d399;font-weight:600">Link Direto 1-Toque Ativo</span>
           </div>
 
           <div id="simMessagesContainer" class="chat-sim-messages">
-            <div class="whatsapp-bubble incoming">
-              🚚 Olá! Digite <strong>Chek</strong> (ou <strong>Chek RMI1A95</strong>) para receber o <strong>Link Direto de 1 Toque</strong> do Checklist de Viagem, ou digite <strong>frota</strong> para abrir uma OS de manutenção de caminhão!
-            </div>
+            <div class="whatsapp-bubble incoming">Olá. Digite <strong>Chek</strong> (ou <strong>Chek RMI1A95</strong>) para receber o <strong>Link Direto de 1 Toque</strong> do Checklist de Viagem, ou digite <strong>frota</strong> para abrir uma OS de manutenção de caminhão.</div>
           </div>
 
           <div class="sim-shortcuts">
             <span style="font-size:11.5px;color:#8696a0;align-self:center">Atalhos:</span>
-            <button class="shortcut-chip" onclick="startDemoChecklist()" style="border-color:#10b981;color:#34d399;font-weight:700">📋 Chek RMI1A95</button>
-            <button class="shortcut-chip" onclick="sendSimText('Chek')" style="border-color:#10b981;color:#34d399">📋 Chek</button>
-            <button class="shortcut-chip" onclick="sendSimText('frota')">🚚 frota (Abrir OS)</button>
+            <button class="shortcut-chip" onclick="startDemoChecklist()" style="border-color:#10b981;color:#34d399;font-weight:600">Chek RMI1A95</button>
+            <button class="shortcut-chip" onclick="sendSimText('Chek')" style="border-color:#10b981;color:#34d399">Chek</button>
+            <button class="shortcut-chip" onclick="sendSimText('frota')">frota (Abrir OS)</button>
             <button class="shortcut-chip" onclick="sendSimText('RMI1A95')">Placa RMI1A95</button>
             <button class="shortcut-chip" onclick="sendSimText('GSW0232')">Placa GSW0232</button>
             <button class="shortcut-chip" onclick="sendSimText('cancelar')">cancelar</button>
@@ -966,7 +993,7 @@
         body: JSON.stringify(payload),
       });
       if (res.ok) {
-        showToast('Configuração da Evolution API da Frota salva!');
+        showToast('Configuração da Evolution API da Frota salva.');
         loadStatus();
       } else {
         showToast('Erro ao salvar Evolution API', 'error');
@@ -982,13 +1009,13 @@
           container.innerHTML = data.groups.map(g => {
             const isSel = g.id === currentActiveRecipient;
             return `
-              <div class="group-item" style="${isSel ? 'border-color:#0284c7;background:var(--surface-3)' : ''}">
+              <div class="group-item" style="${isSel ? 'border-color:var(--accent);background:var(--surface-3)' : ''}">
                 <div>
-                  <strong style="display:block;font-size:13px">${g.subject || 'Grupo'} ${isSel ? '<span style="color:#38bdf8;font-size:11px">(Grupo da Frota)</span>' : ''}</strong>
+                  <strong style="display:block;font-size:13px">${g.subject || 'Grupo'} ${isSel ? '<span style="color:var(--accent);font-size:11px">(Grupo da Frota)</span>' : ''}</strong>
                   <span style="font-size:11.5px;color:var(--text-3);font-family:var(--font-mono)">${g.id}</span>
                 </div>
                 <button class="btn btn-secondary" style="padding:5px 10px;font-size:11.5px" onclick="selectGroup('${g.id}')">
-                  ${isSel ? '✓ Selecionado' : 'Usar na Frota'}
+                  ${isSel ? 'Selecionado' : 'Usar na Frota'}
                 </button>
               </div>
             `;
@@ -1008,7 +1035,7 @@
         body: JSON.stringify({ recipient: jid }),
       });
       if (res.ok) {
-        showToast('Grupo oficial da Frota atualizado!');
+        showToast('Grupo oficial da Frota atualizado.');
         await loadStatus();
         await loadGroups();
       }
@@ -1024,7 +1051,7 @@
       });
       const data = await res.json();
       if (res.ok && data.ok) {
-        showToast('Grupo da Frota conectado!');
+        showToast('Grupo da Frota conectado.');
         document.getElementById('inviteInput').value = '';
         loadStatus();
         loadGroups();
@@ -1041,7 +1068,7 @@
         body: JSON.stringify({ to }),
       });
       const data = await res.json();
-      if (res.ok && data.ok) showToast('Mensagem de teste da Frota enviada!');
+      if (res.ok && data.ok) showToast('Mensagem de teste da Frota enviada.');
       else showToast(data.error || 'Falha no envio', 'error');
     });
 
@@ -1109,7 +1136,7 @@
         body: JSON.stringify({ template }),
       });
       if (res.ok) {
-        showToast('Template da Frota salvo com sucesso!');
+        showToast('Template da Frota salvo.');
         loadTemplates();
       } else {
         showToast('Erro ao salvar template', 'error');
@@ -1119,7 +1146,7 @@
     document.getElementById('btnResetTemplate').addEventListener('click', async () => {
       if (!selectedTemplateKey || !confirm('Restaurar texto padrão deste template da Frota?')) return;
       await fetch(`/api/whatsapp/templates/${encodeURIComponent(selectedTemplateKey)}/reset`, { method: 'POST' });
-      showToast('Template restaurado!', 'info');
+      showToast('Template restaurado.', 'info');
       loadTemplates();
     });
 
@@ -1136,10 +1163,10 @@
         const localUrl = quickLink.replace(/^https?:\/\/[^/]+/, '');
         html += `
           <div class="wa-quicklink-card">
-            <div style="font-size:11px;font-weight:800;color:#38bdf8;text-transform:uppercase">🔗 Link Direto de 1 Toque no Celular (Sem Login)</div>
+            <div style="font-size:11.5px;font-weight:600;color:var(--accent)">Link Direto de 1 Toque no Celular (Sem Login)</div>
             <div style="font-size:12px;color:#cbd5e1">Toque no botão abaixo para abrir o Checklist com a placa já selecionada:</div>
             <a href="${localUrl}" target="_blank" class="wa-quicklink-btn">
-              📱 Abrir Checklist 1-Toque no Celular &rarr;
+              Abrir Checklist 1-Toque no Celular &rarr;
             </a>
           </div>
         `;
@@ -1152,9 +1179,9 @@
       const card = document.createElement('div');
       card.className = 'wa-poll-card';
       card.innerHTML = `
-        <div class="wa-poll-badge">📊 CASO 2 — Enquete Clicável Nativa do WhatsApp</div>
+        <div class="wa-poll-badge">CASO 2 · Enquete Clicável Nativa do WhatsApp</div>
         <div class="wa-poll-title">${poll.name || 'Selecione uma opção:'}</div>
-        <div class="wa-poll-sub">☑️ Selecione uma opção (toque para responder sem digitar)</div>
+        <div class="wa-poll-sub">Selecione uma opção (toque para responder sem digitar)</div>
         <div class="wa-poll-options"></div>
       `;
       const optsWrap = card.querySelector('.wa-poll-options');
@@ -1162,7 +1189,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'wa-poll-opt';
-        btn.innerHTML = `<span class="wa-poll-radio">✓</span><span>${optText}</span>`;
+        btn.innerHTML = `<span class="wa-poll-radio"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span>${optText}</span>`;
         btn.addEventListener('click', () => {
           optsWrap.querySelectorAll('.wa-poll-opt').forEach(b => b.classList.remove('voted'));
           btn.classList.add('voted');
@@ -1225,7 +1252,7 @@
       });
       document.getElementById('simMessagesContainer').innerHTML = `
         <div class="whatsapp-bubble incoming">
-          🔄 Conversa reiniciada! Digite <strong>Chek</strong> ou <strong>frota</strong> para testar.
+          Conversa reiniciada. Digite <strong>Chek</strong> ou <strong>frota</strong> para testar.
         </div>
       `;
     });
